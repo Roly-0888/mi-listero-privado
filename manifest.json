@@ -1,5 +1,6 @@
 
 {
+  "id": "./",
   "name": "Banca Dorada",
   "short_name": "Banca Dorada",
   "description": "Mi Listero Privado",
@@ -9,5 +10,13 @@
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#101010",
-  "theme_color": "#d6ad52"
+  "theme_color": "#d6ad52",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }
