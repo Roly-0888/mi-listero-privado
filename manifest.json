@@ -1,0 +1,13 @@
+
+{
+  "name": "Banca Dorada",
+  "short_name": "Banca Dorada",
+  "description": "Mi Listero Privado",
+  "lang": "es",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101010",
+  "theme_color": "#d6ad52"
+}
