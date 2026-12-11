@@ -1,0 +1,240 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101010">
+<title>Banca Dorada</title>
+<style>
+:root {
+  --gold:#d6ad52;
+  --bg:#101010;
+  --panel:#1c1c1c;
+  --text:#f5f1e8;
+  --muted:#aaa;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,sans-serif;
+}
+header{
+  height:65px;background:#171717;border-bottom:1px solid #383838;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;position:sticky;top:0;z-index:5;
+}
+.logo{color:var(--gold);font-size:21px;font-weight:bold}
+.menu{
+  border:1px solid var(--gold);background:transparent;color:var(--gold);
+  padding:9px 13px;border-radius:7px;font-size:20px;
+}
+.layout{display:flex;min-height:calc(100vh - 65px)}
+aside{
+  width:235px;background:#171717;padding:20px 12px;
+  border-right:1px solid #383838;
+}
+.profile{text-align:center;padding:15px 5px 25px}
+.avatar{
+  width:65px;height:65px;border-radius:50%;
+  border:2px solid var(--gold);margin:auto;
+  display:grid;place-items:center;font-size:27px;color:var(--gold);
+}
+.profile strong{display:block;margin-top:10px}
+.profile small{color:var(--muted)}
+nav button{
+  width:100%;display:block;text-align:left;padding:13px 12px;
+  margin:5px 0;background:transparent;border:0;border-radius:7px;
+  color:var(--text);font-size:15px;
+}
+nav button.active,nav button:hover{
+  background:#302719;color:var(--gold);
+}
+main{flex:1;padding:25px;min-width:0}
+h1{color:var(--gold);font-size:25px}
+.subtitle{color:var(--muted)}
+.cards{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:14px;margin:22px 0;
+}
+.card{
+  background:var(--panel);border:1px solid #393329;
+  border-radius:12px;padding:18px;
+}
+.card small{color:var(--muted)}
+.card h2{color:var(--gold);margin:12px 0 0;font-size:23px}
+.section{
+  background:var(--panel);border:1px solid #383838;
+  border-radius:12px;padding:20px;margin-top:18px;
+}
+.section h2{font-size:19px;color:var(--gold)}
+.action{
+  background:var(--gold);color:#17130b;border:0;
+  padding:12px 17px;border-radius:7px;font-weight:bold;
+  margin:5px 5px 5px 0;
+}
+.secondary{
+  background:#292929;color:var(--gold);
+  border:1px solid var(--gold);padding:11px 15px;
+  border-radius:7px;margin:5px;
+}
+input,select{
+  width:100%;padding:12px;margin:8px 0;
+  background:#111;color:white;border:1px solid #555;
+  border-radius:7px;
+}
+.notice{color:var(--muted);font-size:13px;line-height:1.5}
+.hidden{display:none}
+footer{text-align:center;color:#777;padding:25px;font-size:12px}
+@media(max-width:700px){
+  .layout{display:block}
+  aside{display:none;width:100%;border-right:0;border-bottom:1px solid #444}
+  aside.open{display:block}
+  main{padding:18px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">✦ BANCA DORADA</div>
+  <button class="menu" onclick="toggleMenu()">☰</button>
+</header>
+
+<div class="layout">
+<aside id="sidebar">
+  <div class="profile">
+    <div class="avatar">BD</div>
+    <strong>Administrador</strong>
+    <small>Cuenta de demostración</small>
+  </div>
+  <nav id="navigation">
+    <button class="active" onclick="showPage('home',this)">⌂ Inicio</button>
+    <button onclick="showPage('bet',this)">＋ Apostar</button>
+    <button onclick="showPage('mybets',this)">▤ Mis apuestas</button>
+    <button onclick="showPage('results',this)">★ Resultados ganadores</button>
+    <button onclick="showPage('history',this)">◷ Historial</button>
+    <button onclick="showPage('wallet',this)">◈ Billetera</button>
+    <button onclick="showPage('notifications',this)">♢ Notificaciones</button>
+    <button onclick="showPage('support',this)">✉ Ayuda y soporte</button>
+    <button onclick="showPage('profile',this)">♙ Mi perfil</button>
+    <button onclick="showPage('settings',this)">⚙ Configuración</button>
+  </nav>
+</aside>
+
+<main>
+<section id="home" class="page">
+  <h1>Bienvenido a Banca Dorada</h1>
+  <p class="subtitle">Tu control, tu negocio, tu tranquilidad.</p>
+  <div class="cards">
+    <div class="card"><small>Saldo disponible (demo)</small><h2>0.00 CUP</h2></div>
+    <div class="card"><small>Fondos reservados</small><h2>0.00 CUP</h2></div>
+    <div class="card"><small>Premios pendientes</small><h2>0.00 CUP</h2></div>
+  </div>
+  <div class="section">
+    <h2>Panel principal</h2>
+    <p>Desde aquí podrás acceder a las funciones de tu banca.</p>
+    <button class="action" onclick="showPage('bet')">Realizar apuesta</button>
+    <button class="secondary" onclick="showPage('results')">Consultar resultados</button>
+  </div>
+  <p class="notice">Versión inicial de demostración. No procesa apuestas ni movimientos de dinero reales.</p>
+</section>
+
+<section id="bet" class="page hidden">
+  <h1>Realizar apuesta</h1>
+  <div class="section">
+    <h2>Nueva apuesta</h2>
+    <label>Lotería</label>
+    <select id="lottery"><option>Florida</option><option>Georgia</option><option>New York</option></select>
+    <label>Horario</label>
+    <select id="draw"><option>Mediodía</option><option>Noche</option></select>
+    <label>Número</label>
+    <input id="number" placeholder="Escribe tu número">
+    <label>Modalidad</label>
+    <select id="type"><option>Fijo</option><option>Corrido</option></select>
+    <label>Importe (CUP)</label>
+    <input id="amount" type="number" min="1" placeholder="Importe">
+    <button class="action" onclick="saveDemoBet()">Guardar borrador demo</button>
+    <p class="notice">Este formulario es una demostración. No envía apuestas ni descuenta dinero.</p>
+  </div>
+</section>
+
+<section id="mybets" class="page hidden">
+  <h1>Mis apuestas</h1>
+  <div class="section"><p id="betList">Todavía no hay borradores guardados.</p></div>
+</section>
+
+<section id="results" class="page hidden">
+  <h1>Resultados ganadores</h1>
+  <div class="section"><p>Los resultados publicados aparecerán aquí cuando se implemente esa función.</p></div>
+</section>
+
+<section id="history" class="page hidden">
+  <h1>Historial</h1>
+  <div class="section"><p>Aquí se consultará el historial de operaciones y apuestas.</p></div>
+</section>
+
+<section id="wallet" class="page hidden">
+  <h1>Mi billetera</h1>
+  <div class="section">
+    <h2>Saldo de demostración: 0.00 CUP</h2>
+    <p>Las recargas y los retiros reales todavía no están habilitados.</p>
+  </div>
+</section>
+
+<section id="notifications" class="page hidden">
+  <h1>Notificaciones</h1>
+  <div class="section"><p>Aquí aparecerán tus avisos.</p></div>
+</section>
+
+<section id="support" class="page hidden">
+  <h1>Ayuda y soporte</h1>
+  <div class="section"><p>El chat privado con el administrador se incorporará en una próxima etapa.</p></div>
+</section>
+
+<section id="profile" class="page hidden">
+  <h1>Mi perfil</h1>
+  <div class="section"><p>Tu información personal y fotografía opcional estarán disponibles aquí.</p></div>
+</section>
+
+<section id="settings" class="page hidden">
+  <h1>Configuración</h1>
+  <div class="section"><p>Próximamente: seguridad, sesiones y preferencias de cuenta.</p></div>
+</section>
+<footer>BANCA DORADA · Tu control, tu negocio, tu tranquilidad.</footer>
+</main>
+</div>
+
+<script>
+function toggleMenu(){
+  document.getElementById('sidebar').classList.toggle('open');
+}
+function showPage(id,button){
+  document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  if(button) button.classList.add('active');
+  document.getElementById('sidebar').classList.remove('open');
+}
+function saveDemoBet(){
+  const lottery=document.getElementById('lottery').value;
+  const draw=document.getElementById('draw').value;
+  const number=document.getElementById('number').value.trim();
+  const type=document.getElementById('type').value;
+  const amount=document.getElementById('amount').value;
+  if(!number||!amount||Number(amount)<=0){
+    alert('Completa el número y el importe.');
+    return;
+  }
+  const item=document.createElement('p');
+  item.textContent=lottery+' · '+draw+' · '+number+' · '+type+' · '+amount+' CUP (borrador demo)';
+  const list=document.getElementById('betList');
+  if(list.textContent.includes('Todavía no hay')) list.textContent='';
+  list.appendChild(item);
+  document.getElementById('number').value='';
+  document.getElementById('amount').value='';
+  alert('Borrador de demostración guardado en esta pantalla.');
+}
+</script>
+</body>
+  </html>
+  
