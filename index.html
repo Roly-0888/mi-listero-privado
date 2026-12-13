@@ -50,7 +50,7 @@ body[data-theme="light"] .btn.secondary{background:#edf2eb;color:#315b39;border-
 
 
 /* Pantalla de apuestas según referencia aprobada */
-body.bet-screen #appShell>header,body.bet-screen aside{display:none!important}
+body.bet-screen #appShell>header,body.bet-screen aside{display:none!important}body.bet-screen aside.open{display:block!important;position:absolute;z-index:30;top:0;left:0;width:min(82%,300px);height:100vh}
 body.bet-screen .layout{display:block;min-height:100vh}
 body.bet-screen main{padding:0;max-width:none;width:100%;margin:0}
 body.bet-screen #bet.page.active{display:block;min-height:100vh;background:#080808;padding:14px 0 22px}
@@ -141,7 +141,7 @@ body.bet-screen #bet.page.active{display:block;min-height:100vh;background:#0808
  <div class="bd-summary"><div>Recogido <strong id="collectedMoney">0.00</strong> · Limpio <b id="cleanMoney">Por configurar</b></div><button class="bd-trash" onclick="clearCurrentBets()" aria-label="Vaciar apuestas">▤</button><button class="bd-send" onclick="sendCurrentBets()">Enviar (<span id="sendCount">0</span>)</button></div>
  <div id="visualMode" class="bd-visual">
   <div class="bd-columns">
-   <section class="bd-column"><h2>fijo y corridos</h2><div id="fixedItems" class="bd-items"></div><div class="bd-input-row"><input id="fixedNumber" inputmode="numeric" maxlength="2" placeholder="#"><input id="fixedAmount" type="number" min="1" inputmode="decimal" placeholder="$ f"></div><div class="bd-input-row"><input id="corridoAmount" type="number" min="1" inputmode="decimal" placeholder="$ c"></div><button class="bd-add" onclick="addTraditional('fixed')">＋</button><button class="bd-add bd-add-secondary" onclick="addTraditional('corrido')">＋ Corrido</button><select id="fixedModality" class="hidden"><option value="Fijo">Fijo</option><option value="Corrido">Corrido</option></select><div id="fixedTotal" class="column-total">0</div></section>
+   <section class="bd-column"><h2>fijo y corridos</h2><div id="fixedItems" class="bd-items"></div><div class="bd-input-row"><input id="fixedNumber" inputmode="numeric" maxlength="2" placeholder="#"></div><div class="bd-input-row"><input id="fixedAmount" type="number" min="1" inputmode="decimal" placeholder="$ f"><input id="corridoAmount" type="number" min="1" inputmode="decimal" placeholder="$ c"></div><button class="bd-add" onclick="addTraditional('fixed')">＋</button><button class="bd-add bd-add-secondary" onclick="addTraditional('corrido')">＋ Corrido</button><select id="fixedModality" class="hidden"><option value="Fijo">Fijo</option><option value="Corrido">Corrido</option></select><div id="fixedTotal" class="column-total">0</div></section>
    <section class="bd-column"><h2>parle (parles)</h2><div id="parleItems" class="bd-items"></div><div class="bd-input-row"><input id="parleNumber" inputmode="numeric" placeholder="# # #"></div><div class="bd-input-row"><input id="parleAmount" type="number" min="1" inputmode="decimal" placeholder="$ p"></div><button class="bd-add" onclick="addTraditional('parle')">＋</button><div id="parleTotal" class="column-total">0</div></section>
    <section class="bd-column"><h2>pick3</h2><div id="pick3Items" class="bd-items"></div><div class="bd-input-row"><input id="pick3Number" inputmode="numeric" maxlength="3" placeholder="#"></div><div class="bd-input-row"><input id="pick3Amount" type="number" min="1" inputmode="decimal" placeholder="$ pi"></div><button class="bd-add" onclick="addTraditional('pick3')">＋</button><div id="pick3Total" class="column-total">0</div></section>
   </div>
