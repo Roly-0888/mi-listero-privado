@@ -48,6 +48,39 @@ body[data-theme="light"] .bet-row{border-color:#e1e7df}
 body[data-theme="light"] .btn.secondary{background:#edf2eb;color:#315b39;border-color:#8ba986}
 @media(max-width:420px){.bet-columns{gap:5px}.bet-column{padding:6px 4px}.bet-column h2{font-size:11px;min-height:30px}.bet-column input,.bet-column select{font-size:11px;padding:8px 3px}.bet-column .btn{font-size:10px;padding:8px 2px}}
 
+
+/* Pantalla de apuestas según referencia aprobada */
+body.bet-screen #appShell>header,body.bet-screen aside{display:none!important}
+body.bet-screen .layout{display:block;min-height:100vh}
+body.bet-screen main{padding:0;max-width:none;width:100%;margin:0}
+body.bet-screen #bet.page.active{display:block;min-height:100vh;background:#080808;padding:14px 0 22px}
+.bd-top{display:flex;justify-content:space-between;align-items:center;padding:0 18px 8px}
+.bd-menu,.bd-actions button{border:0;background:transparent;color:#f5c94f;font-size:28px;font-weight:bold;padding:3px 8px}
+.bd-actions{display:flex;gap:clamp(18px,7vw,48px);align-items:center}.bd-actions button{font-size:27px}
+.bd-brand{text-align:center;color:#f4c64d;font-size:clamp(25px,5vw,38px);font-weight:800;padding:8px 0 18px;border-bottom:1px solid #8a6a23;letter-spacing:.5px}
+.bd-selectors{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:5px 16px 12px}
+.bd-selectors select{border:1px solid #a88732;border-radius:40px;background:#211b0d;color:#f6cf63;padding:15px 12px;font-size:clamp(13px,3.5vw,21px);min-width:0;text-align:center}
+.bd-summary{display:flex;align-items:center;gap:8px;padding:5px 12px 12px;color:#eee;font-size:clamp(11px,3vw,17px);white-space:nowrap}
+.bd-summary>div{flex:1;min-width:0}.bd-summary strong{font-weight:400}.bd-summary b{color:#ffd45d;font-size:1.25em}
+.bd-trash{border:0;background:transparent;color:#f4c64d;font-size:27px;padding:5px}
+.bd-send{border:0;border-radius:40px;background:#ffd45d;color:#16110a;font-weight:bold;padding:13px 18px;font-size:clamp(13px,3.4vw,18px)}
+.bd-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #8d6c27;border-bottom:1px solid #8d6c27;min-height:calc(100vh - 350px)}
+.bd-column{min-width:0;padding:0 5px 12px;border-right:1px solid #8d6c27;display:flex;flex-direction:column}
+.bd-column:last-child{border-right:0}
+.bd-column h2{background:#72551e;color:#fff;text-align:center;font-weight:500;font-size:clamp(11px,3vw,17px);padding:14px 2px;margin:0 -5px 8px;min-height:48px;display:grid;place-items:center}
+.bd-items{background:linear-gradient(145deg,#141414,#0d0d0d);border-radius:17px;min-height:clamp(280px,58vh,680px);max-height:58vh;overflow:auto;padding:5px;margin-bottom:7px;flex:1}
+.bd-items .bet-row{display:block;font-size:12px;padding:7px 3px;border-bottom:1px solid #403722}
+.bd-input-row{display:flex;gap:5px;margin:0 0 6px}
+.bd-input-row input{min-width:0;padding:13px 7px;background:#28251f;border:0;border-radius:13px;color:#fff;font-size:clamp(13px,3vw,18px);text-align:center}
+.bd-column .bd-add{width:100%;border:0;border-radius:40px;background:#ffd45d;color:#171109;font-size:28px;font-weight:bold;padding:9px 4px;margin-top:2px}
+.bd-column .bd-add-secondary{font-size:12px;padding:7px;background:#312817;color:#f6cf63}
+.bd-column .column-total{font-size:11px;text-align:center;color:#f4c64d;padding:4px}
+.bd-lower{display:flex;gap:8px;flex-wrap:wrap;padding:12px}
+.bd-textmode{padding:14px}
+.bd-notes{margin-left:12px!important;margin-right:12px!important;width:calc(100% - 24px)!important}
+@media(min-width:700px){body.bet-screen main{max-width:760px}.bd-columns{min-height:650px}.bd-items{min-height:480px}}
+@media(max-width:380px){.bd-summary{gap:4px;padding-left:7px;padding-right:7px}.bd-send{padding:11px 10px}.bd-column{padding-left:3px;padding-right:3px}.bd-column h2{margin-left:-3px;margin-right:-3px}.bd-input-row input{padding:11px 3px}}
+
 </style>
 </head>
 <body>
@@ -101,66 +134,24 @@ body[data-theme="light"] .btn.secondary{background:#edf2eb;color:#315b39;border-
  <div class="panel"><h2>Panel principal</h2><p>Registra y organiza las jugadas desde el área de apuestas.</p><button class="btn" onclick="showPage('bet')">Ir a Apostar</button><button class="btn secondary" onclick="showPage('lists')">Ver mis listas</button></div>
  <div class="status info">Esta primera etapa guarda listas en este dispositivo. Todavía no envía apuestas a una banca central ni sincroniza entre teléfonos.</div>
 </section>
-<section id="bet" class="page">
- <h1>Apuestas</h1><p class="sub">Organiza, verifica y guarda las jugadas.</p>
-  <div class="bet-top-icons"><button type="button" onclick="showPage('history')">◷</button><button type="button" onclick="showPage('settings')">▤</button><button type="button" onclick="showPage('support')">⚠</button><button type="button" onclick="showPage('results')">#</button></div>
- <div class="panel">
-  <div class="grid2">
-   <div><label class="field" for="lottery">Lotería</label><select id="lottery"><option>Florida</option><option>Georgia</option><option>New York</option></select></div>
-   <div><label class="field" for="draw">Horario</label><select id="draw"><option>Mediodía</option><option>Noche</option></select></div>
+<section id="bet" class="page bet-page">
+ <div class="bd-top"><button class="bd-menu" onclick="toggleMenu()" aria-label="Menú">☰</button><div class="bd-actions"><button onclick="showPage('history')" aria-label="Historial">▣</button><button onclick="toggleTextImport()" aria-label="Importar texto">◆</button><button onclick="showPage('support')" aria-label="Avisos">⚠</button><button onclick="showPage('results')" aria-label="Resultados">#</button></div></div>
+ <div class="bd-brand">BANCA DORADA</div>
+ <div class="bd-selectors"><select id="lottery" aria-label="Lotería"><option value="Florida">🦩 florida 🦩</option><option value="Georgia">🍑 georgia</option><option value="New York">🗽 new york</option></select><select id="draw" aria-label="Horario"><option value="Noche">🌙 noche 13:00–21:45</option><option value="Mediodía">☀ mediodía</option></select></div>
+ <div class="bd-summary"><div>Recogido <strong id="collectedMoney">0.00</strong> · Limpio <b id="cleanMoney">Por configurar</b></div><button class="bd-trash" onclick="clearCurrentBets()" aria-label="Vaciar apuestas">▤</button><button class="bd-send" onclick="sendCurrentBets()">Enviar (<span id="sendCount">0</span>)</button></div>
+ <div id="visualMode" class="bd-visual">
+  <div class="bd-columns">
+   <section class="bd-column"><h2>fijo y corridos</h2><div id="fixedItems" class="bd-items"></div><div class="bd-input-row"><input id="fixedNumber" inputmode="numeric" maxlength="2" placeholder="#"><input id="fixedAmount" type="number" min="1" inputmode="decimal" placeholder="$ f"></div><div class="bd-input-row"><input id="corridoAmount" type="number" min="1" inputmode="decimal" placeholder="$ c"></div><button class="bd-add" onclick="addTraditional('fixed')">＋</button><button class="bd-add bd-add-secondary" onclick="addTraditional('corrido')">＋ Corrido</button><select id="fixedModality" class="hidden"><option value="Fijo">Fijo</option><option value="Corrido">Corrido</option></select><div id="fixedTotal" class="column-total">0</div></section>
+   <section class="bd-column"><h2>parle (parles)</h2><div id="parleItems" class="bd-items"></div><div class="bd-input-row"><input id="parleNumber" inputmode="numeric" placeholder="# # #"></div><div class="bd-input-row"><input id="parleAmount" type="number" min="1" inputmode="decimal" placeholder="$ p"></div><button class="bd-add" onclick="addTraditional('parle')">＋</button><div id="parleTotal" class="column-total">0</div></section>
+   <section class="bd-column"><h2>pick3</h2><div id="pick3Items" class="bd-items"></div><div class="bd-input-row"><input id="pick3Number" inputmode="numeric" maxlength="3" placeholder="#"></div><div class="bd-input-row"><input id="pick3Amount" type="number" min="1" inputmode="decimal" placeholder="$ pi"></div><button class="bd-add" onclick="addTraditional('pick3')">＋</button><div id="pick3Total" class="column-total">0</div></section>
   </div>
-  <div class="toolbar" style="margin:0 0 12px">
-   <button class="btn secondary" id="textTab" onclick="toggleTextImport()">＋ Pegar apuestas de WhatsApp</button>
-   <button class="btn secondary" onclick="showPage('lists')">Listas guardadas</button>
-  </div>
-  <div id="visualMode"><div class="money-strip"><div class="money-box"><small>RECOGIDO</small><strong id="collectedMoney">0 CUP</strong></div><div class="money-box"><small>LIMPIO</small><strong id="cleanMoney">Por configurar</strong></div></div>
-   <h2>Modo tradicional</h2>
-   <div class="bet-columns">
-    <div class="bet-column">
-     <h2>Fijo y corridos</h2>
-     <label class="field" for="fixedModality">Tipo</label>
-     <select id="fixedModality"><option value="Fijo">Fijo</option><option value="Corrido">Corrido</option></select>
-     <label class="field" for="fixedNumber">Número</label>
-     <input id="fixedNumber" inputmode="numeric" maxlength="2" placeholder="00">
-     <label class="field" for="fixedAmount">Cantidad CUP</label>
-     <input id="fixedAmount" type="number" min="1" inputmode="decimal" placeholder="Importe">
-     <div class="toolbar"><button class="btn" onclick="addTraditional('fixed')">＋ Agregar</button></div>
-     <div id="fixedItems" class="bet-column-list"></div><div id="fixedTotal" class="column-total">Total: 0 CUP</div>
-    </div>
-    <div class="bet-column">
-     <h2>Parle</h2>
-     <label class="field" for="parleNumber">Combinación</label>
-     <input id="parleNumber" inputmode="numeric" placeholder="00-00">
-     <label class="field" for="parleAmount">Cantidad CUP</label>
-     <input id="parleAmount" type="number" min="1" inputmode="decimal" placeholder="Importe">
-     <div class="toolbar"><button class="btn" onclick="addTraditional('parle')">＋ Agregar</button></div>
-     <div id="parleItems" class="bet-column-list"></div><div id="parleTotal" class="column-total">Total: 0 CUP</div>
-    </div>
-    <div class="bet-column">
-     <h2>Pick 3</h2>
-     <label class="field" for="pick3Number">Número</label>
-     <input id="pick3Number" inputmode="numeric" maxlength="3" placeholder="000">
-     <label class="field" for="pick3Amount">Cantidad CUP</label>
-     <input id="pick3Amount" type="number" min="1" inputmode="decimal" placeholder="Importe">
-     <div class="toolbar"><button class="btn" onclick="addTraditional('pick3')">＋ Agregar</button></div>
-     <div id="pick3Items" class="bet-column-list"></div><div id="pick3Total" class="column-total">Total: 0 CUP</div>
-    </div>
-   </div>
-   <div class="toolbar"><button class="btn danger" type="button" onclick="clearCurrentBets()">🗑 Papelera</button><button class="btn" type="button" onclick="sendCurrentBets()">Enviar</button></div><div id="sendStatus" class="status info hidden"></div><p class="send-note">Enviar guarda la lista en este teléfono; todavía no la recibe la banca.</p><div class="keypad"><p class="keypad-hint">TECLADO NUMÉRICO · Toca un campo y escribe aquí</p><div class="keypad-grid"><button onclick="keyInput('1')">1</button><button onclick="keyInput('2')">2</button><button onclick="keyInput('3')">3</button><button onclick="keyInput('4')">4</button><button onclick="keyInput('5')">5</button><button onclick="keyInput('6')">6</button><button onclick="keyInput('7')">7</button><button onclick="keyInput('8')">8</button><button onclick="keyInput('9')">9</button><button onclick="keyInput('clear')">⌫</button><button onclick="keyInput('0')">0</button><button class="key-action" onclick="keyInput('done')">✓</button></div></div><div class="panel"><h2>Resumen de apuestas</h2><div id="visualItems" class="empty">Todavía no has añadido jugadas.</div><div class="total" id="visualTotal">Total: 0 CUP</div></div>
-  </div>
-  <div id="textMode" class="hidden">
-   <h2>Importar apuestas desde WhatsApp</h2>
-   <p class="small">Pega el texto. La aplicación organizará las líneas reconocibles y señalará las que necesiten revisión.</p>
-   <label class="field" for="betText">Texto de las apuestas</label><textarea id="betText" placeholder="Ejemplo:\n25 fijo 10\n52 corrido 5\n25-52 parle 3\n123 pick3 2"></textarea>
-   <div class="toolbar"><button class="btn" onclick="parseText()">Verificar y organizar</button><button class="btn secondary" onclick="clearText()">Borrar</button></div>
-   <div id="parseStatus" class="status info hidden"></div><div id="parsedItems"></div><div class="total" id="parsedTotal">Total: 0 CUP</div>
-   <button class="btn secondary" onclick="toggleTextImport()">Volver a las tres columnas</button>
-  </div>
-  <label class="field" for="notes">Notas (opcional)</label><input id="notes" placeholder="Nombre del cliente u observaciones">
-  <div class="help"><strong>Ayuda de modalidades</strong><br>Fijo: el número debe salir en posición fija. Corrido: el número puede salir en cualquier posición. Centena: jugada de tres cifras. Parle: combinación de dos números. Las tarifas y reglas definitivas serán configuradas por el banquero.</div>
-  <div class="toolbar"><button class="btn secondary" onclick="verifyCurrent()">Verificar</button><button class="btn" onclick="saveCurrent()">Apostar / Guardar lista</button></div>
-  <div id="saveStatus" class="status info hidden"></div>
+  <div id="visualItems" class="hidden"></div><div id="visualTotal" class="hidden">Total: 0 CUP</div>
+  <div class="bd-lower"><button class="btn secondary" onclick="showPage('lists')">Listas guardadas</button><button class="btn secondary" onclick="toggleTextImport()">Pegar apuestas de WhatsApp</button></div>
+  <div id="sendStatus" class="status info hidden"></div>
  </div>
+ <div id="textMode" class="hidden bd-textmode"><h2>Importar apuestas desde WhatsApp</h2><p class="small">Pega el texto. Revisa las jugadas antes de guardarlas.</p><textarea id="betText" placeholder="25 fijo 10&#10;52 corrido 5&#10;25-52 parle 3&#10;123 pick3 2"></textarea><div class="toolbar"><button class="btn" onclick="parseText()">Verificar y organizar</button><button class="btn secondary" onclick="clearText()">Borrar</button></div><div id="parseStatus" class="status info hidden"></div><div id="parsedItems"></div><div class="total" id="parsedTotal">Total: 0 CUP</div><button class="btn secondary" onclick="toggleTextImport()">Volver a las tres columnas</button></div>
+ <label class="field bd-notes" for="notes">Notas (opcional)</label><input id="notes" class="bd-notes" placeholder="Nombre del cliente u observaciones">
+ <div class="toolbar bd-notes"><button class="btn secondary" onclick="verifyCurrent()">Verificar</button><button class="btn" onclick="saveCurrent()">Apostar / Guardar lista</button></div><div id="saveStatus" class="status info hidden"></div>
 </section>
 <section id="lists" class="page">
  <h1>Listas (Offline)</h1><p class="sub">Las listas se guardan en el almacenamiento de este teléfono.</p>
@@ -188,13 +179,13 @@ const STORE_KEY='banca_dorada_local_lists_v1';
 let visualBets=[];let parsedBets=[];let currentDetail=null;
 function toggleTheme(){const next=document.body.dataset.theme==='light'?'dark':'light';document.body.dataset.theme=next;localStorage.setItem('banca_dorada_theme',next)}
 function toggleTextImport(){const opening=document.getElementById('textMode').classList.contains('hidden');document.getElementById('textMode').classList.toggle('hidden',!opening);document.getElementById('visualMode').classList.toggle('hidden',opening)}
-function addTraditional(group){let number,modality,amount;if(group==='fixed'){number=document.getElementById('fixedNumber').value.trim();modality=document.getElementById('fixedModality').value;amount=Number(document.getElementById('fixedAmount').value)}else if(group==='parle'){number=document.getElementById('parleNumber').value.trim();modality='Parle';amount=Number(document.getElementById('parleAmount').value)}else{number=document.getElementById('pick3Number').value.trim();modality='Pick 3';amount=Number(document.getElementById('pick3Amount').value)}const err=validate(number,modality,amount);if(err){alert(err);return}visualBets.push({group,number,modality,amount});const ids={fixed:['fixedNumber','fixedAmount'],parle:['parleNumber','parleAmount'],pick3:['pick3Number','pick3Amount']};ids[group].forEach(id=>document.getElementById(id).value='');renderVisual()}
+function addTraditional(group){let number,modality,amount;if(group==='fixed'||group==='corrido'){number=document.getElementById('fixedNumber').value.trim();modality=group==='fixed'?'Fijo':'Corrido';amount=Number(document.getElementById(group==='fixed'?'fixedAmount':'corridoAmount').value)}else if(group==='parle'){number=document.getElementById('parleNumber').value.trim();modality='Parle';amount=Number(document.getElementById('parleAmount').value)}else{number=document.getElementById('pick3Number').value.trim();modality='Pick 3';amount=Number(document.getElementById('pick3Amount').value)}const err=validate(number,modality,amount);if(err){alert(err);return}visualBets.push({group,number,modality,amount});const ids={fixed:['fixedNumber','fixedAmount'],corrido:['fixedNumber','corridoAmount'],parle:['parleNumber','parleAmount'],pick3:['pick3Number','pick3Amount']};ids[group].forEach(id=>document.getElementById(id).value='');renderVisual()}
 function toggleMenu(){document.getElementById('sidebar').classList.toggle('open')}
-function showPage(id,button){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');document.getElementById('sidebar').classList.remove('open');if(id==='lists')renderLists()}
+function showPage(id,button){document.body.classList.toggle('bet-screen',id==='bet');document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');document.getElementById('sidebar').classList.remove('open');if(id==='lists')renderLists()}
 function setMode(mode){document.getElementById('visualMode').classList.toggle('hidden',mode!=='visual');document.getElementById('textMode').classList.toggle('hidden',mode!=='text');document.getElementById('visualTab').classList.toggle('active',mode==='visual');document.getElementById('textTab').classList.toggle('active',mode==='text')}
 function money(n){return Number(n||0).toLocaleString('es-ES',{maximumFractionDigits:2})}
 function getBets(){return document.getElementById('visualMode').classList.contains('hidden')?parsedBets:visualBets}
-function renderVisual(){const groups=[['fixed','fixedItems','fixedTotal'],['parle','parleItems','parleTotal'],['pick3','pick3Items','pick3Total']];groups.forEach(([group,id,totalId])=>{const items=visualBets.map((b,i)=>({...b,index:i})).filter(b=>b.group===group);const box=document.getElementById(id);box.innerHTML=items.map(b=>'<div class="bet-row"><b>'+esc(b.number)+'</b><br><span>'+esc(b.modality)+' · '+money(b.amount)+' CUP</span><br><button class="btn danger" onclick="removeVisual('+b.index+')">Quitar</button></div>').join('');document.getElementById(totalId).textContent='Total: '+money(items.reduce((sum,b)=>sum+b.amount,0))+' CUP'});const box=document.getElementById('visualItems');if(!visualBets.length){box.className='empty';box.textContent='Todavía no has añadido jugadas.'}else{box.className='';box.innerHTML=visualBets.map((b,i)=>'<div class="bet-row"><span><b>'+esc(b.number)+'</b> · '+esc(b.modality)+'<br><small class="muted">'+money(b.amount)+' CUP</small></span><button class="btn danger" onclick="removeVisual('+i+')">Quitar</button></div>').join('')}document.getElementById('visualTotal').textContent='Total: '+money(visualBets.reduce((sum,b)=>sum+b.amount,0))+' CUP';document.getElementById('collectedMoney').textContent=money(visualBets.reduce((sum,b)=>sum+b.amount,0))+' CUP';document.getElementById('cleanMoney').textContent='Por configurar'}
+function renderVisual(){const groups=[['fixed','fixedItems','fixedTotal'],['parle','parleItems','parleTotal'],['pick3','pick3Items','pick3Total']];groups.forEach(([group,id,totalId])=>{const items=visualBets.map((b,i)=>({...b,index:i})).filter(b=>b.group===group);const box=document.getElementById(id);box.innerHTML=items.map(b=>'<div class="bet-row"><b>'+esc(b.number)+'</b><br><span>'+esc(b.modality)+' · '+money(b.amount)+' CUP</span><br><button class="btn danger" onclick="removeVisual('+b.index+')">Quitar</button></div>').join('');document.getElementById(totalId).textContent='Total: '+money(items.reduce((sum,b)=>sum+b.amount,0))+' CUP'});const box=document.getElementById('visualItems');if(!visualBets.length){box.className='empty';box.textContent='Todavía no has añadido jugadas.'}else{box.className='';box.innerHTML=visualBets.map((b,i)=>'<div class="bet-row"><span><b>'+esc(b.number)+'</b> · '+esc(b.modality)+'<br><small class="muted">'+money(b.amount)+' CUP</small></span><button class="btn danger" onclick="removeVisual('+i+')">Quitar</button></div>').join('')}document.getElementById('visualTotal').textContent='Total: '+money(visualBets.reduce((sum,b)=>sum+b.amount,0))+' CUP';document.getElementById('collectedMoney').textContent=money(visualBets.reduce((sum,b)=>sum+b.amount,0));const count=document.getElementById('sendCount');if(count)count.textContent=visualBets.length;document.getElementById('cleanMoney').textContent='Por configurar'}
 let activeNumericInput=null;
 function keyInput(key){if(!activeNumericInput)return;if(key==='done'){activeNumericInput.blur();return}if(key==='clear'){activeNumericInput.value=activeNumericInput.value.slice(0,-1)}else{const max=activeNumericInput.maxLength>0?activeNumericInput.maxLength:12;if(activeNumericInput.value.length<max)activeNumericInput.value+=key}activeNumericInput.dispatchEvent(new Event('input',{bubbles:true}))}
 document.querySelectorAll('#bet input[inputmode="numeric"],#bet input[inputmode="decimal"]').forEach(el=>el.addEventListener('focus',()=>activeNumericInput=el));
@@ -202,7 +193,7 @@ function clearCurrentBets(){if(!visualBets.length){alert('No hay apuestas para b
 function sendCurrentBets(){saveCurrent();const st=document.getElementById('sendStatus');st.classList.remove('hidden','ok','warn','error');if(getBets().length){st.classList.add('ok');st.textContent='Lista guardada en este teléfono. No ha sido recibida por la banca porque aún falta conectar el servidor.'}else{st.classList.add('warn');st.textContent='No hay apuestas para enviar.'}}
 function addVisual(){addTraditional('fixed')}
 function removeVisual(i){visualBets.splice(i,1);renderVisual()}
-function clearVisual(){visualBets=[];renderVisual();['fixedNumber','fixedAmount','parleNumber','parleAmount','pick3Number','pick3Amount'].forEach(id=>document.getElementById(id).value='')}
+function clearVisual(){visualBets=[];renderVisual();['fixedNumber','fixedAmount','corridoAmount','parleNumber','parleAmount','pick3Number','pick3Amount'].forEach(id=>document.getElementById(id).value='')}
 function validate(number,modality,amount){if(!number)return'Escribe el número.';if(!Number.isFinite(amount)||amount<=0)return'Escribe un importe mayor que cero.';if(modality==='Fijo'||modality==='Corrido'){if(!/^\d{2}$/.test(number))return'Para '+modality+' escribe un número de dos cifras.'}else if(modality==='Centena'){if(!/^\d{3}$/.test(number))return'Para Centena escribe un número de tres cifras.'}else if(modality==='Parle'){if(!/^\d{2}[-/]\d{2}$/.test(number))return'Para Parle escribe dos números de dos cifras separados por guion, por ejemplo 25-52.'}return''}
 function parseLine(line){let s=line.trim();if(!s)return null;const re=/^(\d{2,3}(?:[-/]\d{2})?)\s*(fijo|f|corrido|c|centena|cent|parle|p|pick\s*3|pick3)\s*[:=$-]?\s*(\d+(?:[.,]\d{1,2})?)\s*(?:cup)?$/i;const m=s.match(re);if(!m)return{error:'No se reconoce la línea. Usa: número modalidad importe.'};let mod=m[2].toLowerCase();mod=({'f':'Fijo','fijo':'Fijo','c':'Corrido','corrido':'Corrido','cent':'Centena','centena':'Centena','p':'Parle','parle':'Parle','pick3':'Pick 3','pick 3':'Pick 3'})[mod];let amount=Number(m[3].replace(',','.'));let number=m[1].replace('/','-');let error=validate(number,mod,amount);return error?{error}:{number,modality:mod,amount}}
 function parseText(){const lines=document.getElementById('betText').value.split(/\r?\n/);parsedBets=[];let errors=[];lines.forEach((line,i)=>{if(!line.trim())return;let result=parseLine(line);if(result?.error)errors.push('Línea '+(i+1)+': '+result.error);else if(result)parsedBets.push(result)});renderParsed();const st=document.getElementById('parseStatus');st.classList.remove('hidden','ok','warn','error');if(errors.length){st.classList.add('warn');st.innerHTML='<b>Revisión necesaria</b><br>'+errors.map(esc).join('<br>')+'<br><br>Las líneas no reconocidas no se añadieron.'}else if(parsedBets.length){st.classList.add('ok');st.textContent='Se organizaron '+parsedBets.length+' jugadas. Revisa los números y los importes antes de guardar.'}else{st.classList.add('warn');st.textContent='No se encontraron jugadas reconocibles.'}}
