@@ -1,251 +1,122 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/svg+xml" href="./icon.svg">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101010">
-<title>Banca Dorada</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<title>BANCA DORADA</title>
 <style>
-:root {
-  --gold:#d6ad52;
-  --bg:#101010;
-  --panel:#1c1c1c;
-  --text:#f5f1e8;
-  --muted:#aaa;
-}
-*{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:Arial,sans-serif;
-}
-header{
-  height:65px;background:#171717;border-bottom:1px solid #383838;
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 18px;position:sticky;top:0;z-index:5;
-}
-.logo{color:var(--gold);font-size:21px;font-weight:bold}
-.menu{
-  border:1px solid var(--gold);background:transparent;color:var(--gold);
-  padding:9px 13px;border-radius:7px;font-size:20px;
-}
-.layout{display:flex;min-height:calc(100vh - 65px)}
-aside{
-  width:235px;background:#171717;padding:20px 12px;
-  border-right:1px solid #383838;
-}
-.profile{text-align:center;padding:15px 5px 25px}
-.avatar{
-  width:65px;height:65px;border-radius:50%;
-  border:2px solid var(--gold);margin:auto;
-  display:grid;place-items:center;font-size:27px;color:var(--gold);
-}
-.profile strong{display:block;margin-top:10px}
-.profile small{color:var(--muted)}
-nav button{
-  width:100%;display:block;text-align:left;padding:13px 12px;
-  margin:5px 0;background:transparent;border:0;border-radius:7px;
-  color:var(--text);font-size:15px;
-}
-nav button.active,nav button:hover{
-  background:#302719;color:var(--gold);
-}
-main{flex:1;padding:25px;min-width:0}
-h1{color:var(--gold);font-size:25px}
-.subtitle{color:var(--muted)}
-.cards{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
-  gap:14px;margin:22px 0;
-}
-.card{
-  background:var(--panel);border:1px solid #393329;
-  border-radius:12px;padding:18px;
-}
-.card small{color:var(--muted)}
-.card h2{color:var(--gold);margin:12px 0 0;font-size:23px}
-.section{
-  background:var(--panel);border:1px solid #383838;
-  border-radius:12px;padding:20px;margin-top:18px;
-}
-.section h2{font-size:19px;color:var(--gold)}
-.action{
-  background:var(--gold);color:#17130b;border:0;
-  padding:12px 17px;border-radius:7px;font-weight:bold;
-  margin:5px 5px 5px 0;
-}
-.secondary{
-  background:#292929;color:var(--gold);
-  border:1px solid var(--gold);padding:11px 15px;
-  border-radius:7px;margin:5px;
-}
-input,select{
-  width:100%;padding:12px;margin:8px 0;
-  background:#111;color:white;border:1px solid #555;
-  border-radius:7px;
-}
-.notice{color:var(--muted);font-size:13px;line-height:1.5}
-.hidden{display:none}
-footer{text-align:center;color:#777;padding:25px;font-size:12px}
-@media(max-width:700px){
-  .layout{display:block}
-  aside{display:none;width:100%;border-right:0;border-bottom:1px solid #444}
-  aside.open{display:block}
-  main{padding:18px}
-}
+:root{--gold:#d6ad52;--gold2:#f2d58a;--bg:#0d0d0d;--panel:#191919;--panel2:#222;--text:#f5f1e8;--muted:#aaa;--red:#9e2929;--line:#403722}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,sans-serif}button,input,select,textarea{font:inherit}header{height:62px;background:#151515;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 16px;position:sticky;top:0;z-index:10}.logo{font-weight:800;color:var(--gold);letter-spacing:1px;font-size:20px}.menu{background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:8px;padding:8px 12px;font-size:20px}.layout{display:flex;min-height:calc(100vh - 62px)}aside{width:225px;flex-shrink:0;background:#151515;border-right:1px solid #333;padding:14px 10px}.profile{text-align:center;padding:12px 4px 20px}.avatar{height:56px;width:56px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;margin:auto;color:var(--gold);font-weight:bold;font-size:22px}.profile strong{display:block;margin-top:8px}.profile small,.muted{color:var(--muted)}nav button{width:100%;border:0;background:transparent;color:#eee;text-align:left;padding:12px;border-radius:7px;margin:3px 0}nav button.active,nav button:hover{background:#302719;color:var(--gold)}main{min-width:0;flex:1;padding:20px;max-width:1200px;margin:auto;width:100%}h1{font-size:24px;color:var(--gold);margin:4px 0 8px}h2{font-size:18px;color:var(--gold);margin:0 0 14px}.sub{color:var(--muted);margin:0 0 18px}.panel,.card{background:var(--panel);border:1px solid #36312a;border-radius:12px;padding:16px;margin:12px 0}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.card small{color:var(--muted)}.card strong{display:block;color:var(--gold);font-size:22px;margin-top:8px}.btn{border:0;border-radius:8px;padding:12px 16px;background:var(--gold);color:#18130a;font-weight:bold;cursor:pointer}.btn.secondary{background:#292929;color:var(--gold);border:1px solid var(--gold)}.btn.danger{background:#4b2020;color:#ffdede;border:1px solid #8b3333}.btn:disabled{opacity:.45}.field{display:block;margin:10px 0 5px;color:#ddd;font-size:13px}input,select,textarea{width:100%;padding:12px;background:#101010;color:#fff;border:1px solid #555;border-radius:8px;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--gold)}textarea{min-height:130px;resize:vertical}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tab{flex:1;min-width:105px;padding:12px 8px;background:#202020;border:1px solid #4a402d;color:#eee;border-radius:9px;font-weight:bold}.tab.active{background:#3a2d16;border-color:var(--gold);color:var(--gold)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.bet-row,.list-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #343434}.bet-row:last-child,.list-row:last-child{border:0}.pill{font-size:12px;border:1px solid #76602f;color:var(--gold);padding:4px 8px;border-radius:20px}.help{background:#3a1717;border:1px solid #9b3434;color:#ffe6e6;border-radius:9px;padding:12px;line-height:1.5;font-size:13px;margin-top:14px}.status{padding:10px;border-radius:8px;margin:10px 0;font-size:13px}.status.info{background:#202b32;color:#d9efff}.status.ok{background:#17301f;color:#d8ffe1}.status.warn{background:#382b16;color:#ffe7b5}.status.error{background:#3b1919;color:#ffdada}.hidden{display:none!important}.empty{color:var(--muted);text-align:center;padding:22px 8px}.small{font-size:12px;color:var(--muted)}.page{display:none}.page.active{display:block}.total{font-size:20px;color:var(--gold);font-weight:bold}.number-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.number-grid button{padding:12px 4px;background:#202020;color:var(--gold);border:1px solid #66532b;border-radius:8px}.list-actions{display:flex;gap:6px;flex-wrap:wrap}.footer{text-align:center;color:#777;padding:22px;font-size:12px}
+@media(max-width:720px){.layout{display:block}aside{display:none;width:100%;border:0;border-bottom:1px solid #444}aside.open{display:block}main{padding:14px}.grid2{grid-template-columns:1fr}.logo{font-size:18px}.bet-row{align-items:flex-start}.number-grid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">✦ BANCA DORADA</div>
-  <button class="menu" onclick="toggleMenu()">☰</button>
-</header>
-
+<header><div class="logo">✦ BANCA DORADA</div><button class="menu" onclick="toggleMenu()" aria-label="Abrir menú">☰</button></header>
 <div class="layout">
 <aside id="sidebar">
-  <div class="profile">
-    <div class="avatar">BD</div>
-    <strong>Administrador</strong>
-    <small>Cuenta de demostración</small>
-  </div>
-  <nav id="navigation">
-    <button class="active" onclick="showPage('home',this)">⌂ Inicio</button>
-    <button onclick="showPage('bet',this)">＋ Apostar</button>
-    <button onclick="showPage('mybets',this)">▤ Mis apuestas</button>
-    <button onclick="showPage('results',this)">★ Resultados ganadores</button>
-    <button onclick="showPage('history',this)">◷ Historial</button>
-    <button onclick="showPage('wallet',this)">◈ Billetera</button>
-    <button onclick="showPage('notifications',this)">♢ Notificaciones</button>
-    <button onclick="showPage('support',this)">✉ Ayuda y soporte</button>
-    <button onclick="showPage('profile',this)">♙ Mi perfil</button>
-    <button onclick="showPage('settings',this)">⚙ Configuración</button>
-  </nav>
+ <div class="profile"><div class="avatar">BD</div><strong>Mi cuenta</strong><small>Primera versión de prueba</small></div>
+ <nav id="nav">
+  <button class="active" onclick="showPage('home',this)">⌂ Inicio</button>
+  <button onclick="showPage('bet',this)">＋ Apostar</button>
+  <button onclick="showPage('lists',this)">▤ Listas (Offline)</button>
+  <button onclick="showPage('results',this)">★ Resultados ganadores</button>
+  <button onclick="showPage('history',this)">◷ Historial</button>
+  <button onclick="showPage('support',this)">✉ Ayuda y soporte</button>
+  <button onclick="showPage('settings',this)">⚙ Configuración</button>
+ </nav>
 </aside>
-
 <main>
-<section id="home" class="page">
-  <h1>Bienvenido a Banca Dorada</h1>
-  <p class="subtitle">Tu control, tu negocio, tu tranquilidad.</p>
-  <div class="cards">
-    <div class="card"><small>Saldo disponible (demo)</small><h2>0.00 CUP</h2></div>
-    <div class="card"><small>Fondos reservados</small><h2>0.00 CUP</h2></div>
-    <div class="card"><small>Premios pendientes</small><h2>0.00 CUP</h2></div>
+<section id="home" class="page active">
+ <h1>Bienvenido a BANCA DORADA</h1><p class="sub">Tu control, tu negocio, tu tranquilidad.</p>
+ <div class="cards"><div class="card"><small>Listas guardadas en este teléfono</small><strong id="homeLists">0</strong></div><div class="card"><small>Estado de conexión</small><strong id="connection">—</strong></div></div>
+ <div class="panel"><h2>Panel principal</h2><p>Registra y organiza las jugadas desde el área de apuestas.</p><button class="btn" onclick="showPage('bet')">Ir a Apostar</button><button class="btn secondary" onclick="showPage('lists')">Ver mis listas</button></div>
+ <div class="status info">Esta primera etapa guarda listas en este dispositivo. Todavía no envía apuestas a una banca central ni sincroniza entre teléfonos.</div>
+</section>
+<section id="bet" class="page">
+ <h1>Apuestas</h1><p class="sub">Organiza, verifica y guarda las jugadas.</p>
+ <div class="panel">
+  <div class="grid2">
+   <div><label class="field" for="lottery">Lotería</label><select id="lottery"><option>Florida</option><option>Georgia</option><option>New York</option></select></div>
+   <div><label class="field" for="draw">Horario</label><select id="draw"><option>Mediodía</option><option>Noche</option></select></div>
   </div>
-  <div class="section">
-    <h2>Panel principal</h2>
-    <p>Desde aquí podrás acceder a las funciones de tu banca.</p>
-    <button class="action" onclick="showPage('bet')">Realizar apuesta</button>
-    <button class="secondary" onclick="showPage('results')">Consultar resultados</button>
+  <div class="tabs">
+   <button class="tab active" id="visualTab" onclick="setMode('visual')">Modo Visual</button>
+   <button class="tab" id="textTab" onclick="setMode('text')">Modo Texto</button>
+   <button class="tab" id="offlineTab" onclick="showPage('lists')">Listas (Offline)</button>
   </div>
-  <p class="notice">Versión inicial de demostración. No procesa apuestas ni movimientos de dinero reales.</p>
-</section>
-
-<section id="bet" class="page hidden">
-  <h1>Realizar apuesta</h1>
-  <div class="section">
-    <h2>Nueva apuesta</h2>
-    <label>Lotería</label>
-    <select id="lottery"><option>Florida</option><option>Georgia</option><option>New York</option></select>
-    <label>Horario</label>
-    <select id="draw"><option>Mediodía</option><option>Noche</option></select>
-    <label>Número</label>
-    <input id="number" placeholder="Escribe tu número">
-    <label>Modalidad</label>
-    <select id="type"><option>Fijo</option><option>Corrido</option></select>
-    <label>Importe (CUP)</label>
-    <input id="amount" type="number" min="1" placeholder="Importe">
-    <button class="action" onclick="saveDemoBet()">Guardar borrador demo</button>
-    <p class="notice">Este formulario es una demostración. No envía apuestas ni descuenta dinero.</p>
+  <div id="visualMode">
+   <h2>Entrada visual de jugadas</h2>
+   <div class="grid2">
+    <div><label class="field" for="modality">Modalidad</label><select id="modality"><option value="Fijo">Fijo</option><option value="Corrido">Corrido</option><option value="Centena">Centena</option><option value="Parle">Parle</option></select></div>
+    <div><label class="field" for="visualAmount">Importe (CUP)</label><input id="visualAmount" type="number" min="1" inputmode="decimal" placeholder="Importe"></div>
+   </div>
+   <label class="field" for="visualNumber">Número o números</label><input id="visualNumber" inputmode="numeric" placeholder="Ej.: 25  /  125  /  25-52">
+   <div class="toolbar"><button class="btn" onclick="addVisual()">＋ Insertar</button><button class="btn secondary" onclick="clearVisual()">Borrar</button></div>
+   <div class="panel"><h2>Jugadas añadidas</h2><div id="visualItems" class="empty">Todavía no has añadido jugadas.</div><div class="total" id="visualTotal">Total: 0 CUP</div></div>
   </div>
-</section>
-
-<section id="mybets" class="page hidden">
-  <h1>Mis apuestas</h1>
-  <div class="section"><p id="betList">Todavía no hay borradores guardados.</p></div>
-</section>
-
-<section id="results" class="page hidden">
-  <h1>Resultados ganadores</h1>
-  <div class="section"><p>Los resultados publicados aparecerán aquí cuando se implemente esa función.</p></div>
-</section>
-
-<section id="history" class="page hidden">
-  <h1>Historial</h1>
-  <div class="section"><p>Aquí se consultará el historial de operaciones y apuestas.</p></div>
-</section>
-
-<section id="wallet" class="page hidden">
-  <h1>Mi billetera</h1>
-  <div class="section">
-    <h2>Saldo de demostración: 0.00 CUP</h2>
-    <p>Las recargas y los retiros reales todavía no están habilitados.</p>
+  <div id="textMode" class="hidden">
+   <h2>Pegar apuestas desde WhatsApp</h2>
+   <p class="small">Pega el texto completo. Se organizarán únicamente las líneas que indiquen número, modalidad e importe de forma reconocible.</p>
+   <label class="field" for="betText">Texto de las apuestas</label><textarea id="betText" placeholder="Ejemplo:
+25 fijo 10
+52 corrido 5
+125 centena 2
+25-52 parle 3"></textarea>
+   <div class="toolbar"><button class="btn" onclick="parseText()">Verificar y organizar</button><button class="btn secondary" onclick="clearText()">Borrar</button></div>
+   <div id="parseStatus" class="status info hidden"></div>
+   <div id="parsedItems"></div>
+   <div class="total" id="parsedTotal">Total: 0 CUP</div>
   </div>
+  <label class="field" for="notes">Notas (opcional)</label><input id="notes" placeholder="Nombre del cliente u observaciones">
+  <div class="help"><strong>Ayuda de modalidades</strong><br>Fijo: el número debe salir en posición fija. Corrido: el número puede salir en cualquier posición. Centena: jugada de tres cifras. Parle: combinación de dos números. Las tarifas y reglas definitivas serán configuradas por el banquero.</div>
+  <div class="toolbar"><button class="btn secondary" onclick="verifyCurrent()">Verificar</button><button class="btn" onclick="saveCurrent()">Apostar / Guardar lista</button></div>
+  <div id="saveStatus" class="status info hidden"></div>
+ </div>
 </section>
-
-<section id="notifications" class="page hidden">
-  <h1>Notificaciones</h1>
-  <div class="section"><p>Aquí aparecerán tus avisos.</p></div>
+<section id="lists" class="page">
+ <h1>Listas (Offline)</h1><p class="sub">Las listas se guardan en el almacenamiento de este teléfono.</p>
+ <div class="panel"><div id="savedLists" class="empty">No hay listas guardadas todavía.</div></div>
+ <div id="listDetail" class="panel hidden"><h2>Detalle de la lista</h2><div id="detailContent"></div><div class="toolbar"><button class="btn secondary" onclick="copyDetail()">Copiar texto</button><button class="btn secondary" onclick="hideDetail()">Cerrar</button></div></div>
+ <div class="status warn">Importante: las listas offline permanecen en este teléfono. Aún no se envían automáticamente al banquero ni se sincronizan con otros dispositivos.</div>
 </section>
-
-<section id="support" class="page hidden">
-  <h1>Ayuda y soporte</h1>
-  <div class="section"><p>El chat privado con el administrador se incorporará en una próxima etapa.</p></div>
-</section>
-
-<section id="profile" class="page hidden">
-  <h1>Mi perfil</h1>
-  <div class="section"><p>Tu información personal y fotografía opcional estarán disponibles aquí.</p></div>
-</section>
-
-<section id="settings" class="page hidden">
-  <h1>Configuración</h1>
-  <div class="section"><p>Próximamente: seguridad, sesiones y preferencias de cuenta.</p></div>
-</section>
-<footer>BANCA DORADA · Tu control, tu negocio, tu tranquilidad.</footer>
+<section id="results" class="page"><h1>Resultados ganadores</h1><div class="panel">Esta sección se conectará con los resultados oficiales y el cálculo de premios en una etapa posterior.</div></section>
+<section id="history" class="page"><h1>Historial</h1><div class="panel">Aquí se incorporará el historial completo de apuestas y consultas.</div></section>
+<section id="support" class="page"><h1>Ayuda y soporte</h1><div class="panel">La comunicación privada con el banquero se incorporará en una etapa posterior.</div></section>
+<section id="settings" class="page"><h1>Configuración</h1><div class="panel">Las tarifas, horarios de cierre y permisos serán administrados por el banquero. En esta versión son solo una estructura inicial.</div></section>
+<div class="footer">BANCA DORADA · Primera versión de trabajo</div>
 </main>
 </div>
-
 <script>
-function toggleMenu(){
-  document.getElementById('sidebar').classList.toggle('open');
-}
-function showPage(id,button){
-  document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
-  document.getElementById(id).classList.remove('hidden');
-  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-  if(button) button.classList.add('active');
-  document.getElementById('sidebar').classList.remove('open');
-}
-function saveDemoBet(){
-  const lottery=document.getElementById('lottery').value;
-  const draw=document.getElementById('draw').value;
-  const number=document.getElementById('number').value.trim();
-  const type=document.getElementById('type').value;
-  const amount=document.getElementById('amount').value;
-  if(!number||!amount||Number(amount)<=0){
-    alert('Completa el número y el importe.');
-    return;
-  }
-  const item=document.createElement('p');
-  item.textContent=lottery+' · '+draw+' · '+number+' · '+type+' · '+amount+' CUP (borrador demo)';
-  const list=document.getElementById('betList');
-  if(list.textContent.includes('Todavía no hay')) list.textContent='';
-  list.appendChild(item);
-  document.getElementById('number').value='';
-  document.getElementById('amount').value='';
-  alert('Borrador de demostración guardado en esta pantalla.');
-}
+const STORE_KEY='banca_dorada_local_lists_v1';
+let visualBets=[];let parsedBets=[];let currentDetail=null;
+function toggleMenu(){document.getElementById('sidebar').classList.toggle('open')}
+function showPage(id,button){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');document.getElementById('sidebar').classList.remove('open');if(id==='lists')renderLists()}
+function setMode(mode){document.getElementById('visualMode').classList.toggle('hidden',mode!=='visual');document.getElementById('textMode').classList.toggle('hidden',mode!=='text');document.getElementById('visualTab').classList.toggle('active',mode==='visual');document.getElementById('textTab').classList.toggle('active',mode==='text')}
+function money(n){return Number(n||0).toLocaleString('es-ES',{maximumFractionDigits:2})}
+function getBets(){return document.getElementById('visualMode').classList.contains('hidden')?parsedBets:visualBets}
+function renderVisual(){const box=document.getElementById('visualItems');if(!visualBets.length){box.className='empty';box.textContent='Todavía no has añadido jugadas.'}else{box.className='';box.innerHTML=visualBets.map((b,i)=>'<div class="bet-row"><span><b>'+esc(b.number)+'</b> · '+esc(b.modality)+'<br><small class="muted">'+money(b.amount)+' CUP</small></span><button class="btn danger" onclick="removeVisual('+i+')">Quitar</button></div>').join('')}document.getElementById('visualTotal').textContent='Total: '+money(visualBets.reduce((s,b)=>s+b.amount,0))+' CUP'}
+function addVisual(){const number=document.getElementById('visualNumber').value.trim();const modality=document.getElementById('modality').value;const amount=Number(document.getElementById('visualAmount').value);const err=validate(number,modality,amount);if(err){alert(err);return}visualBets.push({number,modality,amount});document.getElementById('visualNumber').value='';renderVisual()}
+function removeVisual(i){visualBets.splice(i,1);renderVisual()}
+function clearVisual(){visualBets=[];renderVisual();document.getElementById('visualNumber').value='';document.getElementById('visualAmount').value=''}
+function validate(number,modality,amount){if(!number)return'Escribe el número.';if(!Number.isFinite(amount)||amount<=0)return'Escribe un importe mayor que cero.';if(modality==='Fijo'||modality==='Corrido'){if(!/^\d{2}$/.test(number))return'Para '+modality+' escribe un número de dos cifras.'}else if(modality==='Centena'){if(!/^\d{3}$/.test(number))return'Para Centena escribe un número de tres cifras.'}else if(modality==='Parle'){if(!/^\d{2}[-/]\d{2}$/.test(number))return'Para Parle escribe dos números de dos cifras separados por guion, por ejemplo 25-52.'}return''}
+function parseLine(line){let s=line.trim();if(!s)return null;const re=/^(\d{2,3}(?:[-/]\d{2})?)\s*(fijo|f|corrido|c|centena|cent|parle|p)\s*[:=$-]?\s*(\d+(?:[.,]\d{1,2})?)\s*(?:cup)?$/i;const m=s.match(re);if(!m)return{error:'No se reconoce la línea. Usa: número modalidad importe.'};let mod=m[2].toLowerCase();mod=({'f':'Fijo','fijo':'Fijo','c':'Corrido','corrido':'Corrido','cent':'Centena','centena':'Centena','p':'Parle','parle':'Parle'})[mod];let amount=Number(m[3].replace(',','.'));let number=m[1].replace('/','-');let error=validate(number,mod,amount);return error?{error}:{number,modality:mod,amount}}
+function parseText(){const lines=document.getElementById('betText').value.split(/\r?\n/);parsedBets=[];let errors=[];lines.forEach((line,i)=>{if(!line.trim())return;let result=parseLine(line);if(result?.error)errors.push('Línea '+(i+1)+': '+result.error);else if(result)parsedBets.push(result)});renderParsed();const st=document.getElementById('parseStatus');st.classList.remove('hidden','ok','warn','error');if(errors.length){st.classList.add('warn');st.innerHTML='<b>Revisión necesaria</b><br>'+errors.map(esc).join('<br>')+'<br><br>Las líneas no reconocidas no se añadieron.'}else if(parsedBets.length){st.classList.add('ok');st.textContent='Se organizaron '+parsedBets.length+' jugadas. Revisa los números y los importes antes de guardar.'}else{st.classList.add('warn');st.textContent='No se encontraron jugadas reconocibles.'}}
+function renderParsed(){const box=document.getElementById('parsedItems');box.innerHTML=parsedBets.length?parsedBets.map(b=>'<div class="bet-row"><span><b>'+esc(b.number)+'</b> · '+esc(b.modality)+'</span><span>'+money(b.amount)+' CUP</span></div>').join(''):'<p class="empty">Todavía no hay jugadas organizadas.</p>';document.getElementById('parsedTotal').textContent='Total: '+money(parsedBets.reduce((s,b)=>s+b.amount,0))+' CUP'}
+function clearText(){document.getElementById('betText').value='';parsedBets=[];renderParsed();document.getElementById('parseStatus').classList.add('hidden')}
+function verifyCurrent(){const bets=getBets();const st=document.getElementById('saveStatus');st.classList.remove('hidden','ok','warn','error');if(!bets.length){st.classList.add('warn');st.textContent='No hay jugadas para verificar. Añade jugadas o pega el texto y organízalo primero.';return}st.classList.add('ok');st.textContent='Verificación básica completada: '+bets.length+' jugadas y total de '+money(bets.reduce((s,b)=>s+b.amount,0))+' CUP. Confirma que todo esté correcto. Las tarifas y límites oficiales aún no están conectados.'}
+function readLists(){try{return JSON.parse(localStorage.getItem(STORE_KEY)||'[]')}catch(e){return[]}}
+function writeLists(data){localStorage.setItem(STORE_KEY,JSON.stringify(data))}
+function saveCurrent(){const bets=getBets();const st=document.getElementById('saveStatus');st.classList.remove('hidden','ok','warn','error');if(!bets.length){st.classList.add('warn');st.textContent='No hay jugadas. Añade o verifica las jugadas antes de guardar.';return}const total=bets.reduce((s,b)=>s+b.amount,0);const list={id:Date.now(),date:new Date().toLocaleString('es-ES'),lottery:document.getElementById('lottery').value,draw:document.getElementById('draw').value,notes:document.getElementById('notes').value.trim(),bets:bets.map(b=>({...b})),total};const all=readLists();all.unshift(list);try{writeLists(all)}catch(e){st.classList.add('error');st.textContent='No se pudo guardar en este teléfono. Comprueba el espacio disponible.';return}st.classList.add('ok');st.textContent='Lista guardada en este teléfono. Todavía no se ha enviado al banquero ni constituye una apuesta recibida por la banca.';document.getElementById('homeLists').textContent=all.length;renderLists()}
+function renderLists(){const all=readLists();document.getElementById('homeLists').textContent=all.length;const box=document.getElementById('savedLists');if(!all.length){box.className='empty';box.textContent='No hay listas guardadas todavía.';return}box.className='';box.innerHTML=all.map(l=>'<div class="list-row"><div><b>'+esc(l.lottery)+' · '+esc(l.draw)+'</b><br><small class="muted">'+esc(l.date)+' · '+l.bets.length+' jugadas · '+money(l.total)+' CUP</small></div><div class="list-actions"><button class="btn secondary" onclick="openDetail('+l.id+')">Abrir</button><button class="btn danger" onclick="deleteList('+l.id+')">Borrar</button></div></div>').join('')}
+function openDetail(id){const l=readLists().find(x=>x.id===id);if(!l)return;currentDetail=l;document.getElementById('listDetail').classList.remove('hidden');document.getElementById('detailContent').innerHTML='<p>'+esc(l.lottery)+' · '+esc(l.draw)+'<br>'+esc(l.date)+'</p>'+l.bets.map(b=>'<div class="bet-row"><span>'+esc(b.number)+' · '+esc(b.modality)+'</span><b>'+money(b.amount)+' CUP</b></div>').join('')+'<p class="total">Total: '+money(l.total)+' CUP</p>'+(l.notes?'<p>Notas: '+esc(l.notes)+'</p>':'');}
+function deleteList(id){if(!confirm('¿Borrar esta lista guardada de este teléfono?'))return;writeLists(readLists().filter(x=>x.id!==id));renderLists();document.getElementById('listDetail').classList.add('hidden')}
+function hideDetail(){document.getElementById('listDetail').classList.add('hidden')}
+function copyDetail(){if(!currentDetail)return;const l=currentDetail;const t=l.lottery+' · '+l.draw+'\n'+l.date+'\n'+l.bets.map(b=>b.number+' '+b.modality+' '+b.amount+' CUP').join('\n')+'\nTOTAL: '+l.total+' CUP';if(navigator.clipboard?.writeText){navigator.clipboard.writeText(t).then(()=>alert('Lista copiada.')).catch(()=>alert(t))}else alert(t)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.getElementById('connection').textContent=navigator.onLine?'Conectado':'Sin conexión';window.addEventListener('online',()=>document.getElementById('connection').textContent='Conectado');window.addEventListener('offline',()=>document.getElementById('connection').textContent='Sin conexión');renderVisual();renderParsed();renderLists();
+if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 </script>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .then(() => console.log("Banca Dorada preparada"))
-      .catch(error => console.log("Error:", error));
-  });
-}
-</script>
-</body>
-  </html>
-  
+</body></html>
