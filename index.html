@@ -11,10 +11,41 @@
 :root{--gold:#d6ad52;--gold2:#f2d58a;--bg:#0d0d0d;--panel:#191919;--panel2:#222;--text:#f5f1e8;--muted:#aaa;--red:#9e2929;--line:#403722}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,sans-serif}button,input,select,textarea{font:inherit}header{height:62px;background:#151515;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 16px;position:sticky;top:0;z-index:10}.logo{font-weight:800;color:var(--gold);letter-spacing:1px;font-size:20px}.menu{background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:8px;padding:8px 12px;font-size:20px}.layout{display:flex;min-height:calc(100vh - 62px)}aside{width:225px;flex-shrink:0;background:#151515;border-right:1px solid #333;padding:14px 10px}.profile{text-align:center;padding:12px 4px 20px}.avatar{height:56px;width:56px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;margin:auto;color:var(--gold);font-weight:bold;font-size:22px}.profile strong{display:block;margin-top:8px}.profile small,.muted{color:var(--muted)}nav button{width:100%;border:0;background:transparent;color:#eee;text-align:left;padding:12px;border-radius:7px;margin:3px 0}nav button.active,nav button:hover{background:#302719;color:var(--gold)}main{min-width:0;flex:1;padding:20px;max-width:1200px;margin:auto;width:100%}h1{font-size:24px;color:var(--gold);margin:4px 0 8px}h2{font-size:18px;color:var(--gold);margin:0 0 14px}.sub{color:var(--muted);margin:0 0 18px}.panel,.card{background:var(--panel);border:1px solid #36312a;border-radius:12px;padding:16px;margin:12px 0}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.card small{color:var(--muted)}.card strong{display:block;color:var(--gold);font-size:22px;margin-top:8px}.btn{border:0;border-radius:8px;padding:12px 16px;background:var(--gold);color:#18130a;font-weight:bold;cursor:pointer}.btn.secondary{background:#292929;color:var(--gold);border:1px solid var(--gold)}.btn.danger{background:#4b2020;color:#ffdede;border:1px solid #8b3333}.btn:disabled{opacity:.45}.field{display:block;margin:10px 0 5px;color:#ddd;font-size:13px}input,select,textarea{width:100%;padding:12px;background:#101010;color:#fff;border:1px solid #555;border-radius:8px;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--gold)}textarea{min-height:130px;resize:vertical}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tab{flex:1;min-width:105px;padding:12px 8px;background:#202020;border:1px solid #4a402d;color:#eee;border-radius:9px;font-weight:bold}.tab.active{background:#3a2d16;border-color:var(--gold);color:var(--gold)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.bet-row,.list-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #343434}.bet-row:last-child,.list-row:last-child{border:0}.pill{font-size:12px;border:1px solid #76602f;color:var(--gold);padding:4px 8px;border-radius:20px}.help{background:#3a1717;border:1px solid #9b3434;color:#ffe6e6;border-radius:9px;padding:12px;line-height:1.5;font-size:13px;margin-top:14px}.status{padding:10px;border-radius:8px;margin:10px 0;font-size:13px}.status.info{background:#202b32;color:#d9efff}.status.ok{background:#17301f;color:#d8ffe1}.status.warn{background:#382b16;color:#ffe7b5}.status.error{background:#3b1919;color:#ffdada}.hidden{display:none!important}.empty{color:var(--muted);text-align:center;padding:22px 8px}.small{font-size:12px;color:var(--muted)}.page{display:none}.page.active{display:block}.total{font-size:20px;color:var(--gold);font-weight:bold}.number-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.number-grid button{padding:12px 4px;background:#202020;color:var(--gold);border:1px solid #66532b;border-radius:8px}.list-actions{display:flex;gap:6px;flex-wrap:wrap}.footer{text-align:center;color:#777;padding:22px;font-size:12px}
 @media(max-width:720px){.layout{display:block}aside{display:none;width:100%;border:0;border-bottom:1px solid #444}aside.open{display:block}main{padding:14px}.grid2{grid-template-columns:1fr}.logo{font-size:18px}.bet-row{align-items:flex-start}.number-grid{grid-template-columns:repeat(4,1fr)}}
+
+.auth-screen{min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at top,#302719 0,#111 48%,#080808 100%)}.auth-card{width:100%;max-width:410px;background:#171717;border:1px solid #80652e;border-radius:18px;padding:26px;box-shadow:0 18px 55px #0009;text-align:center}.auth-logo{width:112px;height:112px;object-fit:contain;margin:0 auto 14px;display:block}.auth-card h1{font-size:25px;letter-spacing:1px;margin:8px 0}.auth-card p{color:#bbb;margin:5px 0 20px}.auth-card .btn{width:100%;margin-top:16px}.auth-card .field{text-align:left}.auth-note{font-size:12px;color:#999;line-height:1.5;margin-top:16px}.auth-error{color:#ffdada;background:#3b1919;border:1px solid #9b3434;border-radius:8px;padding:10px;margin-top:12px;font-size:13px}.auth-screen.hidden{display:none}
 </style>
 </head>
 <body>
-<header><div class="logo">✦ BANCA DORADA</div><button class="menu" onclick="toggleMenu()" aria-label="Abrir menú">☰</button></header>
+<section id="authScreen" class="auth-screen">
+ <div class="auth-card">
+  <img class="auth-logo" src="./icon.svg" alt="Icono BANCA DORADA">
+  <h1>BANCA DORADA</h1>
+  <p>MI LISTERO PRIVADO</p>
+  <div id="firstSetup">
+   <h2>Crear acceso principal</h2>
+   <p>Configura el nombre de usuario y la contraseña para este dispositivo.</p>
+   <label class="field" for="newUsername">Nombre de usuario</label>
+   <input id="newUsername" autocomplete="username" placeholder="Escribe tu usuario">
+   <label class="field" for="newPassword">Contraseña</label>
+   <input id="newPassword" type="password" autocomplete="new-password" placeholder="Crea una contraseña">
+   <label class="field" for="confirmPassword">Confirmar contraseña</label>
+   <input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Repite la contraseña">
+   <button class="btn" onclick="createLocalAccount()">CREAR ACCESO</button>
+  </div>
+  <div id="loginForm" class="hidden">
+   <h2>Iniciar sesión</h2>
+   <label class="field" for="loginUsername">Nombre de usuario</label>
+   <input id="loginUsername" autocomplete="username" placeholder="Nombre de usuario">
+   <label class="field" for="loginPassword">Contraseña</label>
+   <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Contraseña">
+   <button class="btn" onclick="loginLocal()">ENTRAR</button>
+  </div>
+  <div id="authError" class="auth-error hidden"></div>
+  <div class="auth-note">El acceso inicial se configura en este dispositivo. Esta pantalla no conecta todavía con un servidor ni crea cuentas para otros teléfonos.</div>
+ </div>
+</section>
+<div id="appShell" class="hidden">
+<header><div class="logo">✦ BANCA DORADA</div><div><button class="menu" onclick="toggleMenu()" aria-label="Abrir menú">☰</button> <button class="menu" onclick="logoutLocal()" aria-label="Cerrar sesión">Salir</button></div></header>
 <div class="layout">
 <aside id="sidebar">
  <div class="profile"><div class="avatar">BD</div><strong>Mi cuenta</strong><small>Primera versión de prueba</small></div>
@@ -89,7 +120,15 @@
 <div class="footer">BANCA DORADA · Primera versión de trabajo</div>
 </main>
 </div>
+</div>
 <script>
+const AUTH_KEY="banca_dorada_local_auth_v1";
+async function passwordDigest(password,saltHex){const enc=new TextEncoder();const salt=Uint8Array.from(saltHex.match(/.{1,2}/g).map(x=>parseInt(x,16)));const key=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:120000,hash:"SHA-256"},key,256);return Array.from(new Uint8Array(bits)).map(b=>b.toString(16).padStart(2,"0")).join("");}
+function showAuthError(message){const el=document.getElementById("authError");el.textContent=message;el.classList.remove("hidden");}
+async function createLocalAccount(){const username=document.getElementById("newUsername").value.trim();const password=document.getElementById("newPassword").value;const confirm=document.getElementById("confirmPassword").value;if(!username){showAuthError("Escribe un nombre de usuario.");return}if(password.length<6){showAuthError("La contraseña debe tener al menos 6 caracteres.");return}if(password!==confirm){showAuthError("Las contraseñas no coinciden.");return}if(!crypto?.subtle){showAuthError("El navegador no permite crear el acceso seguro. Abre la aplicación desde una dirección HTTPS.");return}const salt=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b=>b.toString(16).padStart(2,"0")).join("");const hash=await passwordDigest(password,salt);localStorage.setItem(AUTH_KEY,JSON.stringify({username:username.toLowerCase(),salt,hash}));document.getElementById("firstSetup").classList.add("hidden");document.getElementById("loginForm").classList.remove("hidden");document.getElementById("loginUsername").value=username;document.getElementById("newPassword").value="";document.getElementById("confirmPassword").value="";document.getElementById("authError").classList.add("hidden");document.getElementById("loginPassword").focus();}
+async function loginLocal(){const account=JSON.parse(localStorage.getItem(AUTH_KEY)||"null");if(!account){location.reload();return}const username=document.getElementById("loginUsername").value.trim().toLowerCase();const password=document.getElementById("loginPassword").value;if(username!==account.username){showAuthError("El nombre de usuario no es correcto.");return}const hash=await passwordDigest(password,account.salt);if(hash!==account.hash){showAuthError("La contraseña no es correcta.");return}sessionStorage.setItem("banca_dorada_session","active");document.getElementById("authScreen").classList.add("hidden");document.getElementById("appShell").classList.remove("hidden");document.getElementById("loginPassword").value="";}
+function logoutLocal(){sessionStorage.removeItem("banca_dorada_session");document.getElementById("appShell").classList.add("hidden");document.getElementById("authScreen").classList.remove("hidden");document.getElementById("firstSetup").classList.add("hidden");document.getElementById("loginForm").classList.remove("hidden");}
+function initLocalAuth(){const account=localStorage.getItem(AUTH_KEY);if(account){document.getElementById("firstSetup").classList.add("hidden");document.getElementById("loginForm").classList.remove("hidden");}else{document.getElementById("firstSetup").classList.remove("hidden");document.getElementById("loginForm").classList.add("hidden");}if(sessionStorage.getItem("banca_dorada_session")==="active"){document.getElementById("authScreen").classList.add("hidden");document.getElementById("appShell").classList.remove("hidden");}}
 const STORE_KEY='banca_dorada_local_lists_v1';
 let visualBets=[];let parsedBets=[];let currentDetail=null;
 function toggleMenu(){document.getElementById('sidebar').classList.toggle('open')}
@@ -116,7 +155,7 @@ function deleteList(id){if(!confirm('¿Borrar esta lista guardada de este teléf
 function hideDetail(){document.getElementById('listDetail').classList.add('hidden')}
 function copyDetail(){if(!currentDetail)return;const l=currentDetail;const t=l.lottery+' · '+l.draw+'\n'+l.date+'\n'+l.bets.map(b=>b.number+' '+b.modality+' '+b.amount+' CUP').join('\n')+'\nTOTAL: '+l.total+' CUP';if(navigator.clipboard?.writeText){navigator.clipboard.writeText(t).then(()=>alert('Lista copiada.')).catch(()=>alert(t))}else alert(t)}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-document.getElementById('connection').textContent=navigator.onLine?'Conectado':'Sin conexión';window.addEventListener('online',()=>document.getElementById('connection').textContent='Conectado');window.addEventListener('offline',()=>document.getElementById('connection').textContent='Sin conexión');renderVisual();renderParsed();renderLists();
+document.getElementById('connection').textContent=navigator.onLine?'Conectado':'Sin conexión';window.addEventListener('online',()=>document.getElementById('connection').textContent='Conectado');window.addEventListener('offline',()=>document.getElementById('connection').textContent='Sin conexión');renderVisual();renderParsed();renderLists();initLocalAuth();
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 </script>
 </body></html>
