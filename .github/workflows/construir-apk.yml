@@ -36,7 +36,7 @@ jobs:
           npm install @capacitor/core @capacitor/cli @capacitor/android
           mkdir -p www
           cp index.html manifest.json icon.svg sw.js www/
-          npx cap init "Banca Dorada" com.roly.bancadorada --web-dir www
+          npx cap init "Banca Dorada" com.roly.bancadorada.prueba --web-dir www
           npx cap add android
           npx cap sync android
 
