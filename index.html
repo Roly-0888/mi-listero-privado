@@ -462,6 +462,8 @@ function clearVisual(){visualBets=[];renderVisual();['fixedNumber','fixedAmount'
 function validate(number,modality,amount){if(!number)return'Escribe el número.';if(!Number.isFinite(amount)||amount<=0)return'Escribe un importe mayor que cero.';if(modality==='Fijo'||modality==='Corrido'){if(!/^\d{2}$/.test(number))return'Para '+modality+' escribe un número de dos cifras.'}else if(modality==='Centena'){if(!/^\d{3}$/.test(number))return'Para Centena escribe un número de tres cifras.'}else if(modality==='Parle'){if(!/^\d{2}[-/]\d{2}$/.test(number))return'Para Parle escribe dos números de dos cifras separados por guion, por ejemplo 25-52.'}return''}
 function verifyCurrent(){const bets=getBets();const st=document.getElementById('saveStatus');st.classList.remove('hidden','ok','warn','error');if(!bets.length){st.classList.add('warn');st.textContent='No hay jugadas para verificar. Añade jugadas o pega el texto y organízalo primero.';return}st.classList.add('ok');st.textContent='Verificación básica completada: '+bets.length+' jugadas y total de '+money(bets.reduce((s,b)=>s+b.amount,0))+' CUP. Confirma que todo esté correcto. Las tarifas y límites oficiales aún no están conectados.'}
 const RESULTS_KEY='banca_dorada_winning_results_v1';
+function localDayKey(date){const d=date||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+
 function submitWinningResult(){
  const full=document.getElementById('winningFull').value.trim();
  const firstCorrido=document.getElementById('winningCorrido1').value.trim();
@@ -506,7 +508,7 @@ function submitWinningResult(){
    }
   });
  });
- const result={id:Date.now(),date:new Date().toLocaleString('es-ES'),lottery,draw,raw,centena:hundred,fixed,corridos,winnerCount:wins.length,totalPrize,winners:wins.map(w=>({name:w.b.name||'Sin nombre',number:w.b.number||w.kind,modality:w.kind,prize:w.prize}))};
+ const result={id:Date.now(),dayKey:localDayKey(),date:new Date().toLocaleString('es-ES'),lottery,draw,raw,centena:hundred,fixed,corridos,winnerCount:wins.length,totalPrize,winners:wins.map(w=>({name:w.b.name||'Sin nombre',number:w.b.number||w.kind,modality:w.kind,prize:w.prize}))};
  let saved=[];try{saved=JSON.parse(localStorage.getItem(RESULTS_KEY)||'[]')||[]}catch(e){}
  saved.unshift(result);try{localStorage.setItem(RESULTS_KEY,JSON.stringify(saved.slice(0,100)))}catch(e){}
  renderWinners();
@@ -518,7 +520,17 @@ function submitWinningResult(){
  '<p class="total">Total de premios: '+money(totalPrize)+' CUP</p>';
 }
 
-function readWinningResults(){try{return JSON.parse(localStorage.getItem(RESULTS_KEY)||'[]')||[]}catch(e){return[]}}
+function readWinningResults(){
+ let records=[];try{records=JSON.parse(localStorage.getItem(RESULTS_KEY)||'[]')||[]}catch(e){return[]}
+ const today=localDayKey();
+ const current=records.filter(function(r){
+  if(r.dayKey)return r.dayKey===today;
+  const parsed=new Date(r.date);
+  return !Number.isNaN(parsed.getTime())&&localDayKey(parsed)===today;
+ });
+ if(current.length!==records.length){try{localStorage.setItem(RESULTS_KEY,JSON.stringify(current))}catch(e){}}
+ return current;
+}
 function winnerSummary(r){
  const groups=new Map();
  (r.winners||[]).forEach(function(w){
@@ -542,9 +554,19 @@ function winnerSummary(r){
  });
 }
 function renderWinners(){
- const box=document.getElementById('winnersList');if(!box)return;const records=readWinningResults();
- if(!records.length){box.innerHTML='<p class="empty">Todavía no hay publicaciones. Procesa un resultado para generar la etiqueta de ganadores.</p>';return}
- box.innerHTML=records.map(function(r){
+ const box=document.getElementById('winnersList');if(!box)return;
+ const records=readWinningResults();
+ if(!records.length){box.innerHTML='<p class="empty">Todavía no hay publicaciones de ganadores para hoy.</p>';return}
+ const order=['Mediodía','Noche'];
+ box.innerHTML=order.map(function(drawName){
+  const group=records.filter(function(r){return String(r.draw||'').toLowerCase()===drawName.toLowerCase()});
+  if(!group.length)return '';
+  return '<section class="winner-day-group"><h2 style="color:#e9c85d;border-bottom:1px solid rgba(217,182,78,.45);padding-bottom:8px">'+esc(drawName)+'</h2>'+
+   group.map(function(r){
+    const rows=winnerSummary(r).map(function(w){return '<div class="winner-row"><span><b>'+esc(w.name)+'</b><br><small>ganó '+esc(w.description)+'</small></span><strong>'+money(w.prize)+' CUP</strong></div>'}).join('');
+    return '<article class="winner-poster"><h2>✦ GANADORES DE '+esc(String(r.lottery||'').toUpperCase())+' ✦</h2><div class="winner-meta">'+esc(r.date||'')+' · '+esc(r.draw||'')+'</div>'+(rows||'<p style="text-align:center">No hubo ganadores.</p>')+'<div class="winner-row"><b>Total de premios</b><strong>'+money(r.totalPrize)+' CUP</strong></div><p style="text-align:center;color:#e9c85d;font-weight:bold">¡Felicidades a los ganadores!</p><p style="text-align:center;letter-spacing:3px;color:#e9c85d">BANCA DORADA</p><div class="winner-actions"><button class="btn" type="button" onclick="shareWinnerImage('+Number(r.id)+')">Compartir imagen</button></div></article>';
+   }).join('')+'</section>';
+ }).join('')+records.filter(function(r){return !order.some(function(d){return d.toLowerCase()===String(r.draw||'').toLowerCase()})}).map(function(r){
   const rows=winnerSummary(r).map(function(w){return '<div class="winner-row"><span><b>'+esc(w.name)+'</b><br><small>ganó '+esc(w.description)+'</small></span><strong>'+money(w.prize)+' CUP</strong></div>'}).join('');
   return '<article class="winner-poster"><h2>✦ GANADORES DE '+esc(String(r.lottery||'').toUpperCase())+' ✦</h2><div class="winner-meta">'+esc(r.date||'')+' · '+esc(r.draw||'')+'</div>'+(rows||'<p style="text-align:center">No hubo ganadores.</p>')+'<div class="winner-row"><b>Total de premios</b><strong>'+money(r.totalPrize)+' CUP</strong></div><p style="text-align:center;color:#e9c85d;font-weight:bold">¡Felicidades a los ganadores!</p><p style="text-align:center;letter-spacing:3px;color:#e9c85d">BANCA DORADA</p><div class="winner-actions"><button class="btn" type="button" onclick="shareWinnerImage('+Number(r.id)+')">Compartir imagen</button></div></article>';
  }).join('');
