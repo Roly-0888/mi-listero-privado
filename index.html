@@ -353,3 +353,4 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 document.getElementById('connection').textContent=navigator.onLine?'Conectado':'Sin conexión';window.addEventListener('online',()=>document.getElementById('connection').textContent='Conectado');window.addEventListener('offline',()=>document.getElementById('connection').textContent='Sin conexión');document.body.dataset.theme=localStorage.getItem('banca_dorada_theme')||'dark';renderVisual();renderParsed();renderLists();initLocalAuth();
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 </script>
+</body></html>
