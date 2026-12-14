@@ -323,10 +323,10 @@ body[data-theme="light"] .bd-fixed-row,body[data-theme="light"] .bd-fixed-option
  </section>
  <section id="prices" class="page">
   <button type="button" class="home-back" aria-label="Volver a Apostar" onclick="showPage('bet')">×</button>
-  <h1>Precios de premios</h1><p class="sub">Configura cuánto paga cada modalidad por cada 1 CUP apostado. Los valores se guardan en este teléfono y servirán para calcular los premios cuando conectemos los resultados ganadores.</p>
+  <h1>Precios de premios</h1><p class="sub">Fijo y Corrido tienen tarifas fijas. Configura únicamente Centena y Parlet; los premios se calcularán automáticamente al procesar los resultados.</p>
   <div class="panel"><div class="price-grid">
-   <div class="price-field"><label for="priceFixed">Fijo</label><input id="priceFixed" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ej.: 80"><small>Premio por cada 1 CUP apostado.</small></div>
-   <div class="price-field"><label for="priceCorrido">Corrido</label><input id="priceCorrido" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ej.: 25"><small>Premio por cada 1 CUP apostado.</small></div>
+   <div class="price-field"><label for="priceFixed">Fijo</label><input id="priceFixed" type="number" value="80" readonly><small>Tarifa fija: 80 CUP por cada 1 CUP apostado.</small></div>
+   <div class="price-field"><label for="priceCorrido">Corrido</label><input id="priceCorrido" type="number" value="25" readonly><small>Tarifa fija: 25 CUP por cada 1 CUP apostado.</small></div>
    <div class="price-field"><label for="priceCentena">Centena</label><input id="priceCentena" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ej.: 500"><small>Premio por cada 1 CUP apostado.</small></div>
    <div class="price-field"><label for="priceParle">Parlet</label><input id="priceParle" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ej.: 600"><small>Premio por cada 1 CUP apostado.</small></div>
   </div><div class="toolbar"><button class="btn" onclick="savePrices()">Guardar precios</button><button class="btn secondary" onclick="loadPrices()">Recargar</button></div><div id="pricesStatus" class="status info hidden"></div></div>
@@ -365,16 +365,19 @@ function initLocalAuth(){document.getElementById("authScreen").classList.add("hi
 const STORE_KEY='banca_dorada_local_lists_v1';
 const PRICES_KEY='banca_dorada_prizes_v1';
 const DISCOUNT_KEY='banca_dorada_clean_discount_v1';
+// Tarifas fijas de premios: no dependen de valores antiguos guardados en el teléfono.
+const FIXED_PAYOUT=80;
+const CORRIDO_PAYOUT=25;
 let visualBets=[];let currentDetail=null;
 
 function toggleTheme(){const next=document.body.dataset.theme==='light'?'dark':'light';document.body.dataset.theme=next;localStorage.setItem('banca_dorada_theme',next)}
 function splitNumbers(raw,digits){return raw.trim().split(/[\s,;]+/).filter(Boolean).map(x=>x.trim()).filter(x=>x.length===digits && /^\d+$/.test(x))}
 function addTraditional(group){let raw,amountA,amountB,numbers,bet;if(group==='fixed'){raw=document.getElementById('fixedNumber').value;numbers=splitNumbers(raw,2);amountA=Number(document.getElementById('fixedAmount').value);amountB=Number(document.getElementById('corridoAmount').value);if(!numbers.length||numbers.join(' ')!==raw.trim().split(/[\\s,;]+/).filter(Boolean).join(' ')){alert('Escribe uno o varios números de dos cifras, separados por espacios.');return}if(!amountA&&!amountB){alert('Escribe la cantidad de Fijo, Corrido o ambas.');return}if(amountA<0||amountB<0){alert('Los importes no pueden ser negativos.');return}bet={group:'fixed',numbers,number:numbers.join(' '),modality:'Fijo y Corrido',fixedAmount:amountA,corridoAmount:amountB,amount:(amountA+amountB)*numbers.length};}else if(group==='parle'){raw=document.getElementById('parleNumber').value;numbers=splitNumbers(raw,2);amountA=Number(document.getElementById('parleAmount').value);if(numbers.length<2||numbers.join(' ')!==raw.trim().split(/[\\s,;]+/).filter(Boolean).join(' ')){alert('Escribe dos o más números de dos cifras separados por espacios.');return}if(!amountA||amountA<=0){alert('Escribe el importe de cada parle.');return}const pairs=numbers.length*(numbers.length-1)/2;bet={group:'parle',numbers,number:numbers.join(' '),modality:'Parle',unitAmount:amountA,pairCount:pairs,amount:amountA*pairs};}else{raw=document.getElementById('pick3Number').value;numbers=splitNumbers(raw,3);amountA=Number(document.getElementById('pick3Amount').value);if(!numbers.length||numbers.join(' ')!==raw.trim().split(/[\\s,;]+/).filter(Boolean).join(' ')){alert('Escribe uno o varios números de tres cifras separados por espacios.');return}if(!amountA||amountA<=0){alert('Escribe el importe de Pick3.');return}bet={group:'pick3',numbers,number:numbers.join(' '),modality:'Pick 3',unitAmount:amountA,amount:amountA*numbers.length};}visualBets.push(bet);const ids={fixed:['fixedNumber','fixedAmount','corridoAmount'],parle:['parleNumber','parleAmount'],pick3:['pick3Number','pick3Amount']};ids[group].forEach(id=>document.getElementById(id).value='');renderVisual()}
-function loadPrices(){let p={};try{p=JSON.parse(localStorage.getItem(PRICES_KEY)||'{}')||{}}catch(e){};[['priceFixed','fixed'],['priceCorrido','corrido'],['priceCentena','centena'],['priceParle','parle']].forEach(([id,key])=>{document.getElementById(id).value=p[key]??''});}
+function loadPrices(){let p={};try{p=JSON.parse(localStorage.getItem(PRICES_KEY)||'{}')||{}}catch(e){};document.getElementById('priceFixed').value=FIXED_PAYOUT;document.getElementById('priceCorrido').value=CORRIDO_PAYOUT;[['priceCentena','centena'],['priceParle','parle']].forEach(([id,key])=>{document.getElementById(id).value=p[key]??''});}
 function loadDiscount(){const saved=localStorage.getItem(DISCOUNT_KEY)||'10';const field=document.getElementById('cleanDiscount');if(field)field.value=['5','10','15','20'].includes(saved)?saved:'10';}
 function saveDiscount(){const value=document.getElementById('cleanDiscount').value;if(!['5','10','15','20'].includes(value))return;localStorage.setItem(DISCOUNT_KEY,value);const st=document.getElementById('discountStatus');st.className='status ok';st.textContent='Descuento del '+value+' % guardado en este teléfono.';updateMoneySummary(getBets());}
 function updateMoneySummary(bets){const gross=(bets||[]).reduce((sum,b)=>sum+Number(b.amount||0),0);const rate=Number(localStorage.getItem(DISCOUNT_KEY)||10);const clean=gross*(1-rate/100);const collected=document.getElementById('collectedMoney');const cleanEl=document.getElementById('cleanMoney');if(collected)collected.textContent=money(gross)+' CUP';if(cleanEl)cleanEl.textContent=money(clean)+' CUP';}
-function savePrices(){const fields=[['priceFixed','Fijo','fixed'],['priceCorrido','Corrido','corrido'],['priceCentena','Centena','centena'],['priceParle','Parlet','parle']];const p={};for(const [id,label,key] of fields){const raw=document.getElementById(id).value;if(raw===''||!Number.isFinite(Number(raw))||Number(raw)<0){const st=document.getElementById('pricesStatus');st.className='status warn';st.textContent='Completa un precio válido para '+label+'. Puedes usar 0 si no paga.';return;}p[key]=Number(raw);}localStorage.setItem(PRICES_KEY,JSON.stringify(p));const st=document.getElementById('pricesStatus');st.className='status ok';st.textContent='Precios guardados correctamente en este teléfono.';}
+function savePrices(){const fields=[['priceCentena','Centena','centena'],['priceParle','Parlet','parle']];const p={fixed:FIXED_PAYOUT,corrido:CORRIDO_PAYOUT};for(const [id,label,key] of fields){const raw=document.getElementById(id).value;if(raw===''||!Number.isFinite(Number(raw))||Number(raw)<0){const st=document.getElementById('pricesStatus');st.className='status warn';st.textContent='Completa un precio válido para '+label+'. Puedes usar 0 si no paga.';return;}p[key]=Number(raw);}localStorage.setItem(PRICES_KEY,JSON.stringify(p));loadPrices();const st=document.getElementById('pricesStatus');st.className='status ok';st.textContent='Precios guardados. Fijo: 80 CUP por peso; Corrido: 25 CUP por peso.';}
 function toggleMenu(){document.getElementById('sidebar').classList.toggle('open')}
 function showPage(id,button){const target=document.getElementById(id);if(!target)return;document.body.classList.toggle('bet-screen',id==='bet');document.querySelectorAll('.page').forEach(p=>{p.classList.remove('active');p.style.display='none'});target.classList.add('active');target.style.display='block';document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');const sidebar=document.getElementById('sidebar');if(sidebar)sidebar.classList.remove('open');if(id==='lists')renderLists();if(id==='prices')loadPrices();if(id==='discount')loadDiscount();if(id==='results'){document.getElementById('resultLottery').value=document.getElementById('lottery').value;document.getElementById('resultDraw').value=document.getElementById('draw').value;}if(id==='winners')renderWinners();}
 
@@ -476,9 +479,10 @@ function submitWinningResult(){
  if(!/^\d{2}$/.test(secondCorrido)){status.textContent='En Segundo corrido debes escribir exactamente dos cifras. Ejemplo: 32.';report.classList.add('hidden');return}
  const raw=full+' '+firstCorrido+' '+secondCorrido;
  let prices={};try{prices=JSON.parse(localStorage.getItem(PRICES_KEY)||'{}')||{}}catch(e){}
- const needed=['fixed','corrido','centena','parle'];
+ prices.fixed=FIXED_PAYOUT;prices.corrido=CORRIDO_PAYOUT;
+ const needed=['centena','parle'];
  if(needed.some(k=>prices[k]===undefined||prices[k]===null||prices[k]===''||!Number.isFinite(Number(prices[k]))||Number(prices[k])<0)){
-  status.textContent='Antes de calcular, configura y guarda los cuatro precios: Fijo, Corrido, Centena y Parlet.';report.classList.add('hidden');return;
+  status.textContent='Antes de calcular, configura y guarda los precios de Centena y Parlet. Fijo y Corrido ya están establecidos en 80 y 25 CUP por peso.';report.classList.add('hidden');return;
  }
  const hundred=full[0], fixed=full.slice(1), corridos=[firstCorrido,secondCorrido];
  const lottery=document.getElementById('resultLottery').value;
@@ -510,6 +514,8 @@ function submitWinningResult(){
  });
  const result={id:Date.now(),dayKey:localDayKey(),date:new Date().toLocaleString('es-ES'),lottery,draw,raw,centena:hundred,fixed,corridos,winnerCount:wins.length,totalPrize,winners:wins.map(w=>({name:w.b.name||'Sin nombre',number:w.b.number||w.kind,modality:w.kind,prize:w.prize}))};
  let saved=[];try{saved=JSON.parse(localStorage.getItem(RESULTS_KEY)||'[]')||[]}catch(e){}
+ // Un solo cálculo vigente por fecha, lotería y horario: evita duplicar premios al corregir/reprocesar un resultado.
+ saved=saved.filter(r=>!(r.dayKey===result.dayKey&&r.lottery===result.lottery&&r.draw===result.draw));
  saved.unshift(result);try{localStorage.setItem(RESULTS_KEY,JSON.stringify(saved.slice(0,100)))}catch(e){}
  renderWinners();
  status.className='status ok';
