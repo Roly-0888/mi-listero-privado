@@ -301,11 +301,13 @@ body[data-theme="light"] .bd-fixed-row,body[data-theme="light"] .bd-fixed-option
 <section id="results" class="page">
  <button type="button" class="home-back" aria-label="Volver a Apostar" onclick="showPage('bet')">×</button>
  <h1>Resultados ganadores</h1>
- <p class="sub">Escribe el resultado completo en un solo cuadro: centena + fijo + dos corridos.</p>
+ <p class="sub">Introduce cada parte del resultado en su propio cuadro.</p>
  <div class="panel">
   <div class="price-field"><label for="resultLottery">Lotería</label><select id="resultLottery"><option value="Florida">Florida</option><option value="Georgia">Georgia</option><option value="New York">New York</option></select></div>
   <div class="price-field"><label for="resultDraw">Horario</label><select id="resultDraw"><option value="Noche">Noche</option><option value="Mediodía">Mediodía</option></select></div>
-  <div class="price-field"><label for="winningResult">Resultado completo</label><input id="winningResult" type="text" inputmode="numeric" maxlength="12" placeholder="Ej.: 525 45 32" autocomplete="off"></div>
+  <div class="price-field"><label for="winningFull">Centena y fijo (3 cifras)</label><input id="winningFull" type="text" inputmode="numeric" maxlength="3" placeholder="Ej.: 525" autocomplete="off"></div>
+  <div class="price-field"><label for="winningCorrido1">Primer corrido (2 cifras)</label><input id="winningCorrido1" type="text" inputmode="numeric" maxlength="2" placeholder="Ej.: 45" autocomplete="off"></div>
+  <div class="price-field"><label for="winningCorrido2">Segundo corrido (2 cifras)</label><input id="winningCorrido2" type="text" inputmode="numeric" maxlength="2" placeholder="Ej.: 32" autocomplete="off"></div>
   <div class="toolbar"><button class="btn" type="button" onclick="submitWinningResult()">Enviar resultado</button></div>
   <div id="resultsStatus" class="status info hidden" aria-live="polite"></div>
  </div>
@@ -459,19 +461,22 @@ function validate(number,modality,amount){if(!number)return'Escribe el número.'
 function verifyCurrent(){const bets=getBets();const st=document.getElementById('saveStatus');st.classList.remove('hidden','ok','warn','error');if(!bets.length){st.classList.add('warn');st.textContent='No hay jugadas para verificar. Añade jugadas o pega el texto y organízalo primero.';return}st.classList.add('ok');st.textContent='Verificación básica completada: '+bets.length+' jugadas y total de '+money(bets.reduce((s,b)=>s+b.amount,0))+' CUP. Confirma que todo esté correcto. Las tarifas y límites oficiales aún no están conectados.'}
 const RESULTS_KEY='banca_dorada_winning_results_v1';
 function submitWinningResult(){
- const input=document.getElementById('winningResult');
+ const full=document.getElementById('winningFull').value.trim();
+ const firstCorrido=document.getElementById('winningCorrido1').value.trim();
+ const secondCorrido=document.getElementById('winningCorrido2').value.trim();
  const status=document.getElementById('resultsStatus');
  const report=document.getElementById('resultsReport');
- const raw=input.value.trim().replace(/,/g,' ').replace(/\\s+/g,' ');
- const match=raw.match(/^(\\d{3}) (\\d{2}) (\\d{2})$/);
  status.className='status warn';
- if(!match){status.textContent='Formato incorrecto. Escribe tres cifras, un espacio, dos cifras, un espacio y dos cifras. Ejemplo: 525 45 32.';report.classList.add('hidden');return}
+ if(!/^\d{3}$/.test(full)){status.textContent='En Centena y fijo debes escribir exactamente tres cifras. Ejemplo: 525.';report.classList.add('hidden');return}
+ if(!/^\d{2}$/.test(firstCorrido)){status.textContent='En Primer corrido debes escribir exactamente dos cifras. Ejemplo: 45.';report.classList.add('hidden');return}
+ if(!/^\d{2}$/.test(secondCorrido)){status.textContent='En Segundo corrido debes escribir exactamente dos cifras. Ejemplo: 32.';report.classList.add('hidden');return}
+ const raw=full+' '+firstCorrido+' '+secondCorrido;
  let prices={};try{prices=JSON.parse(localStorage.getItem(PRICES_KEY)||'{}')||{}}catch(e){}
  const needed=['fixed','corrido','centena','parle'];
  if(needed.some(k=>prices[k]===undefined||prices[k]===null||prices[k]===''||!Number.isFinite(Number(prices[k]))||Number(prices[k])<0)){
   status.textContent='Antes de calcular, configura y guarda los cuatro precios: Fijo, Corrido, Centena y Parlet.';report.classList.add('hidden');return;
  }
- const full=match[1], hundred=full[0], fixed=full.slice(1), corridos=[match[2],match[3]];
+ const hundred=full[0], fixed=full.slice(1), corridos=[firstCorrido,secondCorrido];
  const lottery=document.getElementById('resultLottery').value;
  const draw=document.getElementById('resultDraw').value;
  const lists=readLists().filter(l=>l.lottery===lottery&&l.draw===draw);
@@ -479,7 +484,7 @@ function submitWinningResult(){
  let totalPrize=0;
  lists.forEach(list=>{
   (list.bets||[]).forEach(b=>{
-   const nums=(b.numbers||String(b.number||'').split(/\\s+/)).map(String);
+   const nums=(b.numbers||String(b.number||'').split(/\s+/)).map(String);
    if(b.group==='pick3'){
     nums.forEach(n=>{if(n===full){const prize=Number(b.unitAmount||0)*Number(prices.centena);if(prize>0){wins.push({list,b,kind:'Centena '+hundred+' + fijo '+fixed,stake:Number(b.unitAmount||0),prize});totalPrize+=prize;}}});
    }else if(b.group==='fixed'){
@@ -490,7 +495,8 @@ function submitWinningResult(){
    }else if(b.group==='parle'){
     for(let i=0;i<nums.length;i++)for(let j=i+1;j<nums.length;j++){
      const pair=[nums[i],nums[j]].sort();
-     if(pair[0]===corridos.slice().sort()[0]&&pair[1]===corridos.slice().sort()[1]){
+     const sortedCorridos=corridos.slice().sort();
+     if(pair[0]===sortedCorridos[0]&&pair[1]===sortedCorridos[1]){
       const prize=Number(b.unitAmount||0)*Number(prices.parle);
       if(prize>0){wins.push({list,b,kind:'Parlet '+pair.join('-'),stake:Number(b.unitAmount||0),prize});totalPrize+=prize;}
      }
