@@ -541,22 +541,36 @@ function winnerSummary(r){
  });
  return Array.from(groups.values());
 }
+function combineWinnerRecords(records){
+ const first=records[0];const combined={...first,winners:[],totalPrize:0};
+ const groups=new Map();
+ records.forEach(function(r){
+  combined.totalPrize+=Number(r.totalPrize)||0;
+  (r.winners||[]).forEach(function(w){
+   const name=String(w.name||'Sin nombre').trim().replace(/\s+/g,' ')||'Sin nombre';
+   const key=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+   if(!groups.has(key))groups.set(key,{name,prize:0});
+   groups.get(key).prize+=Number(w.prize)||0;
+  });
+ });
+ combined.winners=Array.from(groups.values());
+ return combined;
+}
 function renderWinners(){
  const box=document.getElementById('winnersList');if(!box)return;
  const records=readWinningResults();
  if(!records.length){box.innerHTML='<p class="empty">Todavía no hay publicaciones de ganadores para hoy.</p>';return}
- const order=['Mediodía','Noche'];
- box.innerHTML=order.map(function(drawName){
-  const group=records.filter(function(r){return String(r.draw||'').toLowerCase()===drawName.toLowerCase()});
-  if(!group.length)return '';
-  return '<section class="winner-day-group"><h2 style="color:#e9c85d;border-bottom:1px solid rgba(217,182,78,.45);padding-bottom:8px">'+esc(drawName)+'</h2>'+
-   group.map(function(r){
-    const rows=winnerSummary(r).map(function(w){return '<div class="winner-row"><b>'+esc(w.name)+'</b><strong>'+money(w.prize)+' CUP</strong></div>'}).join('');
-    return '<article class="winner-poster"><h2>✦ GANADORES DE '+esc(String(r.lottery||'').toUpperCase())+' ✦</h2><div class="winner-meta">'+esc(r.date||'')+' · '+esc(r.draw||'')+'</div>'+(rows||'<p style="text-align:center">No hubo ganadores.</p>')+'<div class="winner-row"><b>Total de premios</b><strong>'+money(r.totalPrize)+' CUP</strong></div><p style="text-align:center;color:#e9c85d;font-weight:bold">¡Felicidades a los ganadores!</p><p style="text-align:center;letter-spacing:3px;color:#e9c85d">BANCA DORADA</p><div class="winner-actions"><button class="btn" type="button" onclick="shareWinnerImage('+Number(r.id)+')">Compartir imagen</button></div></article>';
-   }).join('')+'</section>';
- }).join('')+records.filter(function(r){return !order.some(function(d){return d.toLowerCase()===String(r.draw||'').toLowerCase()})}).map(function(r){
-  const rows=winnerSummary(r).map(function(w){return '<div class="winner-row"><span><b>'+esc(w.name)+'</b><br><small>ganó '+esc(w.description)+'</small></span><strong>'+money(w.prize)+' CUP</strong></div>'}).join('');
-  return '<article class="winner-poster"><h2>✦ GANADORES DE '+esc(String(r.lottery||'').toUpperCase())+' ✦</h2><div class="winner-meta">'+esc(r.date||'')+' · '+esc(r.draw||'')+'</div>'+(rows||'<p style="text-align:center">No hubo ganadores.</p>')+'<div class="winner-row"><b>Total de premios</b><strong>'+money(r.totalPrize)+' CUP</strong></div><p style="text-align:center;color:#e9c85d;font-weight:bold">¡Felicidades a los ganadores!</p><p style="text-align:center;letter-spacing:3px;color:#e9c85d">BANCA DORADA</p><div class="winner-actions"><button class="btn" type="button" onclick="shareWinnerImage('+Number(r.id)+')">Compartir imagen</button></div></article>';
+ const order=['Mediodía','Noche'];const groups=[];
+ order.forEach(function(drawName){
+  const matching=records.filter(function(r){return String(r.draw||'').toLowerCase()===drawName.toLowerCase()});
+  const lotteries=[...new Set(matching.map(function(r){return r.lottery||'Lotería'}))];
+  lotteries.forEach(function(lottery){const rs=matching.filter(function(r){return (r.lottery||'Lotería')===lottery});if(rs.length)groups.push({draw:drawName,record:combineWinnerRecords(rs)});});
+ });
+ records.filter(function(r){return !order.some(function(d){return d.toLowerCase()===String(r.draw||'').toLowerCase()})}).forEach(function(r){groups.push({draw:r.draw||'Otro horario',record:combineWinnerRecords([r])});});
+ box.innerHTML=groups.map(function(g){
+  const r=g.record;
+  const rows=winnerSummary(r).map(function(w){return '<div class="winner-row"><b>'+esc(w.name)+'</b><strong>'+money(w.prize)+' CUP</strong></div>'}).join('');
+  return '<section class="winner-day-group"><h2 style="color:#e9c85d;border-bottom:1px solid rgba(217,182,78,.45);padding-bottom:8px">'+esc(g.draw)+'</h2><article class="winner-poster"><h2>✦ GANADORES DE '+esc(String(r.lottery||'').toUpperCase())+' ✦</h2><div class="winner-meta">'+esc(r.date||'')+' · '+esc(g.draw)+'</div>'+(rows||'<p style="text-align:center">No hubo ganadores.</p>')+'<div class="winner-row"><b>Total de premios</b><strong>'+money(r.totalPrize)+' CUP</strong></div><p style="text-align:center;color:#e9c85d;font-weight:bold">¡Felicidades a los ganadores!</p><p style="text-align:center;letter-spacing:3px;color:#e9c85d">BANCA DORADA</p><div class="winner-actions"><button class="btn" type="button" onclick="shareWinnerImage('+Number(r.id)+')">Compartir imagen</button></div></article></section>';
  }).join('');
 }
 function createWinnerCanvas(r){
@@ -586,7 +600,9 @@ function createWinnerCanvas(r){
  return canvas;
 }
 async function shareWinnerImage(id){
- const r=readWinningResults().find(function(x){return Number(x.id)===Number(id)});if(!r)return;const canvas=createWinnerCanvas(r);
+ const records=readWinningResults();const selected=records.find(function(x){return Number(x.id)===Number(id)});if(!selected)return;
+ const sameGroup=records.filter(function(x){return (x.lottery||'Lotería')===(selected.lottery||'Lotería')&&(x.draw||'')===(selected.draw||'')});
+ const r=combineWinnerRecords(sameGroup);const canvas=createWinnerCanvas(r);
  const blob=await new Promise(function(resolve){canvas.toBlob(resolve,'image/png')});if(!blob){alert('No se pudo crear la imagen.');return}
  const file=new File([blob],'BANCA_DORADA_GANADORES.png',{type:'image/png'});
  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Ganadores BANCA DORADA',text:'Ganadores de '+r.lottery+' · '+r.draw});return}catch(e){if(e&&e.name==='AbortError')return}}
