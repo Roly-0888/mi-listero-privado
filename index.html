@@ -226,6 +226,7 @@ body[data-theme="light"] .bd-fixed-row,body[data-theme="light"] .bd-fixed-option
   #appShell main>.page.active:not(#bet)>.sub{margin:0 0 12px!important;}
   #appShell main>.page.active:not(#bet)>.panel{margin:8px 0 0!important;}
 }
+#winnersList .winner-poster{background:#090909;color:#f5e7bd;border:2px solid #c9a43b;border-radius:14px;padding:18px;margin:12px 0}#winnersList .winner-poster h2{text-align:center;color:#e9c85d;margin:0 0 8px}#winnersList .winner-meta{text-align:center;color:#d7c99c;font-size:13px;margin-bottom:14px}#winnersList .winner-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(201,164,59,.35)}#winnersList .winner-row strong:last-child{white-space:nowrap;color:#f0d36b}#winnersList .winner-actions{margin-top:14px}
 </style>
 </head>
 <body>
@@ -263,6 +264,7 @@ body[data-theme="light"] .bd-fixed-row,body[data-theme="light"] .bd-fixed-option
   <button onclick="showPage('bet',this)">＋ Apostar</button>
   <button onclick="showPage('lists',this)">▤ Listas (Offline)</button>
   <button onclick="showPage('results',this)">★ Resultados ganadores</button>
+  <button onclick="showPage('winners',this)">🏆 Ganadores</button>
   <button onclick="showPage('prices',this)">＄ Precios</button>
   <button onclick="showPage('discount',this)">％ Descuento limpio</button>
   <button onclick="showPage('history',this)">◷ Historial</button>
@@ -310,7 +312,12 @@ body[data-theme="light"] .bd-fixed-row,body[data-theme="light"] .bd-fixed-option
  <div id="resultsReport" class="panel hidden" aria-live="polite"></div>
  <div class="status warn">El cálculo revisa únicamente las listas guardadas en este teléfono para la misma lotería y horario. Configura primero los precios de premios.</div>
 </section>
-<section id="prices" class="page">
+<section id="winners" class="page">
+  <button type="button" class="home-back" aria-label="Volver a Apostar" onclick="showPage('bet')">×</button>
+  <h1>Ganadores</h1><p class="sub">Publicaciones de premios listas para compartir por WhatsApp.</p>
+  <div id="winnersList" class="panel"><p class="empty">Todavía no hay publicaciones. Procesa un resultado para generar la etiqueta de ganadores.</p></div>
+ </section>
+ <section id="prices" class="page">
   <button type="button" class="home-back" aria-label="Volver a Apostar" onclick="showPage('bet')">×</button>
   <h1>Precios de premios</h1><p class="sub">Configura cuánto paga cada modalidad por cada 1 CUP apostado. Los valores se guardan en este teléfono y servirán para calcular los premios cuando conectemos los resultados ganadores.</p>
   <div class="panel"><div class="price-grid">
@@ -365,7 +372,7 @@ function saveDiscount(){const value=document.getElementById('cleanDiscount').val
 function updateMoneySummary(bets){const gross=(bets||[]).reduce((sum,b)=>sum+Number(b.amount||0),0);const rate=Number(localStorage.getItem(DISCOUNT_KEY)||10);const clean=gross*(1-rate/100);const collected=document.getElementById('collectedMoney');const cleanEl=document.getElementById('cleanMoney');if(collected)collected.textContent=money(gross)+' CUP';if(cleanEl)cleanEl.textContent=money(clean)+' CUP';}
 function savePrices(){const fields=[['priceFixed','Fijo','fixed'],['priceCorrido','Corrido','corrido'],['priceCentena','Centena','centena'],['priceParle','Parlet','parle']];const p={};for(const [id,label,key] of fields){const raw=document.getElementById(id).value;if(raw===''||!Number.isFinite(Number(raw))||Number(raw)<0){const st=document.getElementById('pricesStatus');st.className='status warn';st.textContent='Completa un precio válido para '+label+'. Puedes usar 0 si no paga.';return;}p[key]=Number(raw);}localStorage.setItem(PRICES_KEY,JSON.stringify(p));const st=document.getElementById('pricesStatus');st.className='status ok';st.textContent='Precios guardados correctamente en este teléfono.';}
 function toggleMenu(){document.getElementById('sidebar').classList.toggle('open')}
-function showPage(id,button){const target=document.getElementById(id);if(!target)return;document.body.classList.toggle('bet-screen',id==='bet');document.querySelectorAll('.page').forEach(p=>{p.classList.remove('active');p.style.display='none'});target.classList.add('active');target.style.display='block';document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');const sidebar=document.getElementById('sidebar');if(sidebar)sidebar.classList.remove('open');if(id==='lists')renderLists();if(id==='prices')loadPrices();if(id==='discount')loadDiscount();if(id==='results'){document.getElementById('resultLottery').value=document.getElementById('lottery').value;document.getElementById('resultDraw').value=document.getElementById('draw').value;}}
+function showPage(id,button){const target=document.getElementById(id);if(!target)return;document.body.classList.toggle('bet-screen',id==='bet');document.querySelectorAll('.page').forEach(p=>{p.classList.remove('active');p.style.display='none'});target.classList.add('active');target.style.display='block';document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');const sidebar=document.getElementById('sidebar');if(sidebar)sidebar.classList.remove('open');if(id==='lists')renderLists();if(id==='prices')loadPrices();if(id==='discount')loadDiscount();if(id==='results'){document.getElementById('resultLottery').value=document.getElementById('lottery').value;document.getElementById('resultDraw').value=document.getElementById('draw').value;}if(id==='winners')renderWinners();}
 
 function money(n){return Number(n||0).toLocaleString('es-ES',{maximumFractionDigits:2})}
 function getBets(){return visualBets}
@@ -491,9 +498,10 @@ function submitWinningResult(){
    }
   });
  });
- const result={id:Date.now(),date:new Date().toLocaleString('es-ES'),lottery,draw,raw,centena:hundred,fixed,corridos,winnerCount:wins.length,totalPrize};
+ const result={id:Date.now(),date:new Date().toLocaleString('es-ES'),lottery,draw,raw,centena:hundred,fixed,corridos,winnerCount:wins.length,totalPrize,winners:wins.map(w=>({name:w.b.name||'Sin nombre',number:w.b.number||w.kind,modality:w.kind,prize:w.prize}))};
  let saved=[];try{saved=JSON.parse(localStorage.getItem(RESULTS_KEY)||'[]')||[]}catch(e){}
  saved.unshift(result);try{localStorage.setItem(RESULTS_KEY,JSON.stringify(saved.slice(0,100)))}catch(e){}
+ renderWinners();
  status.className='status ok';
  status.textContent='Resultado procesado: '+lottery+' · '+draw+' · '+result.date+'. Se revisaron '+lists.length+' listas guardadas.';
  report.classList.remove('hidden');
@@ -501,6 +509,34 @@ function submitWinningResult(){
  (wins.length?wins.map(w=>'<div class="bet-row"><span><b>'+esc(w.kind)+'</b><br><small>'+esc(w.list.lottery)+' · '+esc(w.list.draw)+' · '+esc(w.list.date)+'<br>'+esc(w.b.number||'')+' · '+esc(w.b.modality||'')+'</small></span><b>'+money(w.prize)+' CUP</b></div>').join(''):'<p>No se encontraron jugadas ganadoras en las listas guardadas que coinciden con esta lotería y horario.</p>')+
  '<p class="total">Total de premios: '+money(totalPrize)+' CUP</p>';
 }
+
+function readWinningResults(){try{return JSON.parse(localStorage.getItem(RESULTS_KEY)||'[]')||[]}catch(e){return[]}}
+function renderWinners(){
+ const box=document.getElementById('winnersList');if(!box)return;const records=readWinningResults();
+ if(!records.length){box.innerHTML='<p class="empty">Todavía no hay publicaciones. Procesa un resultado para generar la etiqueta de ganadores.</p>';return}
+ box.innerHTML=records.map(function(r){
+  const rows=(r.winners||[]).map(function(w){return '<div class="winner-row"><span><b>'+esc(w.name||'Sin nombre')+'</b><br><small>'+esc(w.number||'')+' · '+esc(w.modality||'')+'</small></span><strong>'+money(w.prize)+' CUP</strong></div>'}).join('');
+  return '<article class="winner-poster"><h2>✦ GANADORES DE '+esc(String(r.lottery||'').toUpperCase())+' ✦</h2><div class="winner-meta">'+esc(r.date||'')+' · '+esc(r.draw||'')+'<br>Resultado: '+esc(r.raw||'')+'</div>'+(rows||'<p style="text-align:center">No hubo jugadas ganadoras.</p>')+'<div class="winner-row"><b>Total de premios</b><strong>'+money(r.totalPrize)+' CUP</strong></div><p style="text-align:center;color:#e9c85d;font-weight:bold">¡Felicidades a los ganadores!</p><p style="text-align:center;letter-spacing:3px;color:#e9c85d">BANCA DORADA</p><div class="winner-actions"><button class="btn" type="button" onclick="shareWinnerImage('+Number(r.id)+')">Compartir imagen</button></div></article>';
+ }).join('');
+}
+function createWinnerCanvas(r){
+ const wins=r.winners||[],rowH=68,width=900,height=Math.max(570,390+wins.length*rowH);
+ const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const c=canvas.getContext('2d');
+ c.fillStyle='#080808';c.fillRect(0,0,width,height);c.strokeStyle='#c9a43b';c.lineWidth=5;c.strokeRect(22,22,width-44,height-44);
+ c.textAlign='center';c.fillStyle='#e9c85d';c.font='bold 42px Georgia';c.fillText('✦ BANCA DORADA ✦',450,100);c.font='bold 36px Georgia';c.fillText('GANADORES DE '+String(r.lottery||'').toUpperCase(),450,165);
+ c.fillStyle='#d7c99c';c.font='23px Arial';c.fillText(String(r.date||'')+' · '+String(r.draw||''),450,210);c.fillStyle='#f5e7bd';c.font='bold 26px Arial';c.fillText('Resultado: '+String(r.raw||''),450,255);
+ let y=320;if(!wins.length){c.font='25px Arial';c.fillText('No hubo jugadas ganadoras',450,y+20)}
+ wins.forEach(function(w){c.strokeStyle='rgba(201,164,59,.35)';c.beginPath();c.moveTo(75,y+rowH-10);c.lineTo(825,y+rowH-10);c.stroke();c.textAlign='left';c.fillStyle='#f5e7bd';c.font='bold 24px Arial';c.fillText(String(w.name||'Sin nombre')+' · '+String(w.number||''),78,y+22);c.fillStyle='#c9b77e';c.font='19px Arial';c.fillText(String(w.modality||''),78,y+49);c.textAlign='right';c.fillStyle='#f0d36b';c.font='bold 24px Arial';c.fillText(money(w.prize)+' CUP',822,y+32);y+=rowH});
+ c.textAlign='center';c.fillStyle='#e9c85d';c.font='bold 27px Georgia';c.fillText('TOTAL PREMIOS: '+money(r.totalPrize)+' CUP',450,height-105);c.fillStyle='#f5e7bd';c.font='italic 24px Georgia';c.fillText('¡Felicidades a los ganadores!',450,height-62);return canvas;
+}
+async function shareWinnerImage(id){
+ const r=readWinningResults().find(function(x){return Number(x.id)===Number(id)});if(!r)return;const canvas=createWinnerCanvas(r);
+ const blob=await new Promise(function(resolve){canvas.toBlob(resolve,'image/png')});if(!blob){alert('No se pudo crear la imagen.');return}
+ const file=new File([blob],'BANCA_DORADA_GANADORES.png',{type:'image/png'});
+ if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Ganadores BANCA DORADA',text:'Ganadores de '+r.lottery+' · '+r.draw});return}catch(e){if(e&&e.name==='AbortError')return}}
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},60000);alert('La imagen se guardó en tu teléfono. Abre WhatsApp y adjúntala desde la Galería o Descargas.');
+}
+
 function readLists(){try{return JSON.parse(localStorage.getItem(STORE_KEY)||'[]')}catch(e){return[]}}
 function writeLists(data){localStorage.setItem(STORE_KEY,JSON.stringify(data))}
 function saveCurrent(){const bets=getBets();const st=document.getElementById('saveStatus');st.classList.remove('hidden','ok','warn','error');if(!bets.length){st.classList.add('warn');st.textContent='No hay jugadas. Añade o verifica las jugadas antes de guardar.';return}const total=bets.reduce((s,b)=>s+b.amount,0);const list={id:Date.now(),date:new Date().toLocaleString('es-ES'),lottery:document.getElementById('lottery').value,draw:document.getElementById('draw').value,notes:(document.getElementById('notes')?.value||'').trim(),bets:bets.map(b=>({...b})),total};const all=readLists();all.unshift(list);try{writeLists(all)}catch(e){st.classList.add('error');st.textContent='No se pudo guardar en este teléfono. Comprueba el espacio disponible.';return}st.classList.add('ok');st.textContent='Lista guardada en este teléfono. Todavía no se ha enviado al banquero ni constituye una apuesta recibida por la banca.';const homeCount=document.getElementById('homeLists');if(homeCount)homeCount.textContent=all.length;renderLists()}
@@ -510,7 +546,7 @@ function deleteList(id){if(!confirm('¿Borrar esta lista guardada de este teléf
 function hideDetail(){document.getElementById('listDetail').classList.add('hidden')}
 function copyDetail(){if(!currentDetail)return;const l=currentDetail;const t=l.lottery+' · '+l.draw+'\n'+l.date+'\n'+l.bets.map(b=>b.number+' '+b.modality+(b.name?' ('+b.name+')':'')+' '+b.amount+' CUP').join('\n')+'\nTOTAL: '+l.total+' CUP';if(navigator.clipboard?.writeText){navigator.clipboard.writeText(t).then(()=>alert('Lista copiada.')).catch(()=>alert(t))}else alert(t)}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-document.getElementById('connection').textContent=navigator.onLine?'Conectado':'Sin conexión';window.addEventListener('online',()=>document.getElementById('connection').textContent='Conectado');window.addEventListener('offline',()=>document.getElementById('connection').textContent='Sin conexión');document.body.dataset.theme=localStorage.getItem('banca_dorada_theme')||'dark';renderVisual();renderLists();loadPrices();loadDiscount();initLocalAuth();
+document.getElementById('connection').textContent=navigator.onLine?'Conectado':'Sin conexión';window.addEventListener('online',()=>document.getElementById('connection').textContent='Conectado');window.addEventListener('offline',()=>document.getElementById('connection').textContent='Sin conexión');document.body.dataset.theme=localStorage.getItem('banca_dorada_theme')||'dark';renderVisual();renderLists();renderWinners();loadPrices();loadDiscount();initLocalAuth();
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 </script>
 </body></html>
