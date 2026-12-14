@@ -138,26 +138,23 @@ body.bet-screen #bet.page.active{display:block;min-height:100vh;background:#0808
   <h1>BANCA DORADA</h1>
   <p>MI LISTERO PRIVADO</p>
   <div id="firstSetup">
-   <h2>Crear acceso principal</h2>
-   <p>Configura el nombre de usuario y la contraseña para este dispositivo.</p>
-   <label class="field" for="newUsername">Nombre de usuario</label>
-   <input id="newUsername" autocomplete="username" placeholder="Escribe tu usuario">
-   <label class="field" for="newPassword">Contraseña</label>
-   <input id="newPassword" type="password" autocomplete="new-password" placeholder="Crea una contraseña">
-   <label class="field" for="confirmPassword">Confirmar contraseña</label>
-   <input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Repite la contraseña">
-   <button class="btn" onclick="createLocalAccount()">CREAR ACCESO</button>
+   <h2>Crear PIN de seguridad</h2>
+   <p>Establece un PIN numérico de 6 dígitos para este dispositivo.</p>
+   <label class="field" for="newPin">Nuevo PIN</label>
+   <input id="newPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" placeholder="Escribe 6 dígitos">
+   <label class="field" for="confirmPin">Confirmar PIN</label>
+   <input id="confirmPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" placeholder="Repite los 6 dígitos">
+   <button class="btn" onclick="createLocalPin()">GUARDAR PIN</button>
   </div>
   <div id="loginForm" class="hidden">
-   <h2>Iniciar sesión</h2>
-   <label class="field" for="loginUsername">Nombre de usuario</label>
-   <input id="loginUsername" autocomplete="username" placeholder="Nombre de usuario">
-   <label class="field" for="loginPassword">Contraseña</label>
-   <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Contraseña">
+   <h2>Entrar a BANCA DORADA</h2>
+   <p>Introduce tu PIN de 6 dígitos.</p>
+   <label class="field" for="loginPin">PIN de seguridad</label>
+   <input id="loginPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="current-password" placeholder="••••••">
    <button class="btn" onclick="loginLocal()">ENTRAR</button>
   </div>
   <div id="authError" class="auth-error hidden"></div>
-  <div class="auth-note">El acceso inicial se configura en este dispositivo. Esta pantalla no conecta todavía con un servidor ni crea cuentas para otros teléfonos.</div>
+  <div class="auth-note">El PIN se guarda protegido en este dispositivo. Si borras los datos del navegador, podrías perder el acceso local.</div>
  </div>
 </section>
 <div id="appShell" class="hidden">
@@ -208,13 +205,14 @@ body.bet-screen #bet.page.active{display:block;min-height:100vh;background:#0808
 </div>
 </div>
 <script>
-const AUTH_KEY="banca_dorada_local_auth_v1";
+const PIN_KEY="banca_dorada_local_pin_v1";
 async function passwordDigest(password,saltHex){const enc=new TextEncoder();const salt=Uint8Array.from(saltHex.match(/.{1,2}/g).map(x=>parseInt(x,16)));const key=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:120000,hash:"SHA-256"},key,256);return Array.from(new Uint8Array(bits)).map(b=>b.toString(16).padStart(2,"0")).join("");}
 function showAuthError(message){const el=document.getElementById("authError");el.textContent=message;el.classList.remove("hidden");}
-async function createLocalAccount(){const username=document.getElementById("newUsername").value.trim();const password=document.getElementById("newPassword").value;const confirm=document.getElementById("confirmPassword").value;if(!username){showAuthError("Escribe un nombre de usuario.");return}if(password.length<6){showAuthError("La contraseña debe tener al menos 6 caracteres.");return}if(password!==confirm){showAuthError("Las contraseñas no coinciden.");return}if(!crypto?.subtle){showAuthError("El navegador no permite crear el acceso seguro. Abre la aplicación desde una dirección HTTPS.");return}const salt=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b=>b.toString(16).padStart(2,"0")).join("");const hash=await passwordDigest(password,salt);localStorage.setItem(AUTH_KEY,JSON.stringify({username:username.toLowerCase(),salt,hash}));document.getElementById("firstSetup").classList.add("hidden");document.getElementById("loginForm").classList.remove("hidden");document.getElementById("loginUsername").value=username;document.getElementById("newPassword").value="";document.getElementById("confirmPassword").value="";document.getElementById("authError").classList.add("hidden");document.getElementById("loginPassword").focus();}
-async function loginLocal(){const btn=document.querySelector("#loginForm button");try{document.getElementById("authError").classList.add("hidden");if(!window.crypto||!crypto.subtle){showAuthError("El navegador no permite comprobar el acceso seguro. Abre el enlace en Chrome actualizado.");return}const account=JSON.parse(localStorage.getItem(AUTH_KEY)||"null");if(!account){showAuthError("No se encontró el acceso guardado en este navegador. No borres los datos; avísame para recuperarlo.");return}const username=document.getElementById("loginUsername").value.trim().toLowerCase();const password=document.getElementById("loginPassword").value;if(!username||!password){showAuthError("Escribe tu usuario y contraseña.");return}if(username!==account.username){showAuthError("El nombre de usuario no es correcto.");return}if(btn){btn.disabled=true;btn.textContent="COMPROBANDO..."}const hash=await passwordDigest(password,account.salt);if(hash!==account.hash){showAuthError("La contraseña no es correcta.");return}localStorage.setItem("banca_dorada_session_date",new Date().toLocaleDateString("en-CA"));document.getElementById("authScreen").classList.add("hidden");document.getElementById("appShell").classList.remove("hidden");document.getElementById("loginPassword").value="";showPage("bet");}catch(error){showAuthError("No se pudo comprobar el acceso ("+(error&&error.message?error.message:"error del navegador")+"). Avísame con este mensaje.");}finally{if(btn){btn.disabled=false;btn.textContent="ENTRAR"}}}
-function logoutLocal(){localStorage.removeItem("banca_dorada_session_date");document.getElementById("appShell").classList.add("hidden");document.getElementById("authScreen").classList.remove("hidden");document.getElementById("firstSetup").classList.add("hidden");document.getElementById("loginForm").classList.remove("hidden");}
-function initLocalAuth(){const account=localStorage.getItem(AUTH_KEY);if(account){document.getElementById("firstSetup").classList.add("hidden");document.getElementById("loginForm").classList.remove("hidden");}else{document.getElementById("firstSetup").classList.remove("hidden");document.getElementById("loginForm").classList.add("hidden");}if(localStorage.getItem("banca_dorada_session_date")===new Date().toLocaleDateString("en-CA")){document.getElementById("authScreen").classList.add("hidden");document.getElementById("appShell").classList.remove("hidden");showPage("bet");}}
+function openBanca(){localStorage.setItem("banca_dorada_session_date",new Date().toLocaleDateString("en-CA"));document.getElementById("authScreen").classList.add("hidden");document.getElementById("appShell").classList.remove("hidden");showPage("bet");}
+async function createLocalPin(){const pin=document.getElementById("newPin").value;const confirm=document.getElementById("confirmPin").value;if(!/^\\d{6}$/.test(pin)){showAuthError("El PIN debe tener exactamente 6 números.");return}if(pin!==confirm){showAuthError("Los PIN no coinciden.");return}if(!window.crypto||!crypto.subtle){showAuthError("Abre BANCA DORADA desde Chrome actualizado para guardar el PIN de forma segura.");return}const salt=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b=>b.toString(16).padStart(2,"0")).join("");const hash=await passwordDigest(pin,salt);localStorage.setItem(PIN_KEY,JSON.stringify({salt,hash}));localStorage.removeItem("banca_dorada_session_date");document.getElementById("newPin").value="";document.getElementById("confirmPin").value="";openBanca();}
+async function loginLocal(){const btn=document.querySelector("#loginForm button");try{document.getElementById("authError").classList.add("hidden");if(!window.crypto||!crypto.subtle){showAuthError("El navegador no permite comprobar el PIN de forma segura. Abre Chrome actualizado.");return}const account=JSON.parse(localStorage.getItem(PIN_KEY)||"null");if(!account){showAuthError("No hay un PIN configurado. Recarga la aplicación para crearlo.");return}const pin=document.getElementById("loginPin").value;if(!/^\\d{6}$/.test(pin)){showAuthError("Escribe los 6 números de tu PIN.");return}if(btn){btn.disabled=true;btn.textContent="COMPROBANDO..."}const hash=await passwordDigest(pin,account.salt);if(hash!==account.hash){showAuthError("El PIN no es correcto.");return}document.getElementById("loginPin").value="";openBanca();}catch(error){showAuthError("No se pudo comprobar el PIN. Vuelve a intentarlo.");}finally{if(btn){btn.disabled=false;btn.textContent="ENTRAR"}}}
+function logoutLocal(){localStorage.removeItem("banca_dorada_session_date");document.getElementById("appShell").classList.add("hidden");document.getElementById("authScreen").classList.remove("hidden");document.getElementById("firstSetup").classList.add("hidden");document.getElementById("loginForm").classList.remove("hidden");document.getElementById("loginPin").value="";}
+function initLocalAuth(){const hasPin=!!localStorage.getItem(PIN_KEY);if(!hasPin){localStorage.removeItem("banca_dorada_session_date");document.getElementById("firstSetup").classList.remove("hidden");document.getElementById("loginForm").classList.add("hidden");return}document.getElementById("firstSetup").classList.add("hidden");document.getElementById("loginForm").classList.remove("hidden");if(localStorage.getItem("banca_dorada_session_date")===new Date().toLocaleDateString("en-CA")){document.getElementById("authScreen").classList.add("hidden");document.getElementById("appShell").classList.remove("hidden");showPage("bet");}}
 const STORE_KEY='banca_dorada_local_lists_v1';
 let visualBets=[];let parsedBets=[];let currentDetail=null;
 
