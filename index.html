@@ -130,7 +130,7 @@ main .page:not(#bet){position:relative;padding-top:0;padding-right:42px}
 </style>
 </head>
 <body>
-<section id="authScreen" class="auth-screen">
+<section id="authScreen" class="auth-screen hidden">
  <div class="auth-card">
   <img class="auth-logo" src="./icon.svg" alt="Icono BANCA DORADA">
   <h1>BANCA DORADA</h1>
@@ -155,8 +155,8 @@ main .page:not(#bet){position:relative;padding-top:0;padding-right:42px}
   <div class="auth-note">El PIN se guarda protegido en este dispositivo. Si borras los datos del navegador, podrías perder el acceso local.</div>
  </div>
 </section>
-<div id="appShell" class="hidden">
-<header><div class="logo">✦ BANCA DORADA</div><div><button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar tema">☼</button><button class="menu" onclick="toggleMenu()" aria-label="Abrir menú">☰</button> <button class="menu" onclick="logoutLocal()" aria-label="Cerrar sesión">Salir</button></div></header>
+<div id="appShell">
+<header><div class="logo">✦ BANCA DORADA</div><div><button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar tema">☼</button><button class="menu" onclick="toggleMenu()" aria-label="Abrir menú">☰</button></div></header>
 <div class="layout">
 <aside id="sidebar">
  <div class="profile"><div class="avatar">BD</div><strong>Mi cuenta</strong><small>Primera versión de prueba</small></div>
@@ -215,7 +215,7 @@ function openBanca(){localStorage.setItem("banca_dorada_session_date",new Date()
 async function createLocalPin(){const pin=document.getElementById("newPin").value;const confirm=document.getElementById("confirmPin").value;if(!/^\d{6}$/.test(pin)){showAuthError("El PIN debe tener exactamente 6 números.");return}if(pin!==confirm){showAuthError("Los PIN no coinciden.");return}if(!window.crypto||!crypto.subtle){showAuthError("Abre BANCA DORADA desde Chrome actualizado para guardar el PIN de forma segura.");return}const salt=Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b=>b.toString(16).padStart(2,"0")).join("");const hash=await passwordDigest(pin,salt);localStorage.setItem(PIN_KEY,JSON.stringify({salt,hash}));localStorage.removeItem("banca_dorada_session_date");document.getElementById("newPin").value="";document.getElementById("confirmPin").value="";openBanca();}
 async function loginLocal(){const btn=document.querySelector("#loginForm button");try{document.getElementById("authError").classList.add("hidden");if(!window.crypto||!crypto.subtle){showAuthError("El navegador no permite comprobar el PIN de forma segura. Abre Chrome actualizado.");return}const account=JSON.parse(localStorage.getItem(PIN_KEY)||"null");if(!account){showAuthError("No hay un PIN configurado. Recarga la aplicación para crearlo.");return}const pin=document.getElementById("loginPin").value;if(!/^\d{6}$/.test(pin)){showAuthError("Escribe los 6 números de tu PIN.");return}if(btn){btn.disabled=true;btn.textContent="COMPROBANDO..."}const hash=await passwordDigest(pin,account.salt);if(hash!==account.hash){showAuthError("El PIN no es correcto.");return}document.getElementById("loginPin").value="";openBanca();}catch(error){showAuthError("No se pudo comprobar el PIN. Vuelve a intentarlo.");}finally{if(btn){btn.disabled=false;btn.textContent="ENTRAR"}}}
 function logoutLocal(){localStorage.removeItem("banca_dorada_session_date");document.getElementById("appShell").classList.add("hidden");document.getElementById("authScreen").classList.remove("hidden");document.getElementById("firstSetup").classList.add("hidden");document.getElementById("loginForm").classList.remove("hidden");document.getElementById("loginPin").value="";}
-function initLocalAuth(){const hasPin=!!localStorage.getItem(PIN_KEY);if(!hasPin){localStorage.removeItem("banca_dorada_session_date");document.getElementById("firstSetup").classList.remove("hidden");document.getElementById("loginForm").classList.add("hidden");return}document.getElementById("firstSetup").classList.add("hidden");document.getElementById("loginForm").classList.remove("hidden");if(localStorage.getItem("banca_dorada_session_date")===new Date().toLocaleDateString("en-CA")){document.getElementById("authScreen").classList.add("hidden");document.getElementById("appShell").classList.remove("hidden");showPage("bet");}}
+function initLocalAuth(){document.getElementById("authScreen").classList.add("hidden");document.getElementById("appShell").classList.remove("hidden");showPage("bet");}
 const STORE_KEY='banca_dorada_local_lists_v1';
 let visualBets=[];let parsedBets=[];let currentDetail=null;
 
