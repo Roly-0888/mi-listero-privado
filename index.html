@@ -81,6 +81,46 @@ body.bet-screen #bet.page.active{display:block;min-height:100vh;background:#0808
 @media(min-width:700px){body.bet-screen main{max-width:760px}.bd-columns{min-height:650px}.bd-items{min-height:480px}}
 @media(max-width:380px){.bd-summary{gap:4px;padding-left:7px;padding-right:7px}.bd-send{padding:11px 10px}.bd-column{padding-left:3px;padding-right:3px}.bd-column h2{margin-left:-3px;margin-right:-3px}.bd-input-row input{padding:11px 3px}}
 
+/* Ajuste fino para pantallas Android estrechas y altas */
+@media(max-width:480px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  body.bet-screen #bet.page.active{min-height:100vh;min-height:100dvh;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  body.bet-screen main{width:100%;max-width:100%;padding:0}
+  .bd-top{padding:0 12px 5px;min-height:38px}
+  .bd-menu,.bd-actions button{font-size:23px;padding:2px 5px}
+  .bd-actions{gap:clamp(12px,5vw,24px)}
+  .bd-brand{font-size:clamp(23px,7vw,31px);padding:5px 0 12px;letter-spacing:.3px}
+  .bd-selectors{gap:7px;padding:7px 9px 9px}
+  .bd-selectors select{width:100%;min-width:0;padding:11px 4px;font-size:clamp(11px,3.2vw,14px);border-radius:24px}
+  .bd-summary{gap:4px;padding:4px 7px 9px;font-size:clamp(10px,2.8vw,12px)}
+  .bd-summary>div{overflow:hidden;text-overflow:ellipsis}
+  .bd-trash{font-size:22px;padding:3px}
+  .bd-send{white-space:nowrap;padding:10px 9px;font-size:12px}
+  .bd-columns{width:100%;min-height:calc(100dvh - 245px);grid-template-columns:repeat(3,minmax(0,1fr))}
+  .bd-column{min-width:0;padding:0 3px 8px}
+  .bd-column h2{font-size:clamp(10px,2.8vw,12px);padding:10px 1px;margin:0 -3px 6px;min-height:39px;line-height:1.15}
+  .bd-items{min-height:clamp(150px,calc(100dvh - 510px),360px);max-height:calc(100dvh - 510px);padding:3px;border-radius:10px}
+  .bd-items .bet-row{font-size:10px;padding:6px 2px;overflow-wrap:anywhere}
+  .bd-input-row{gap:3px;margin-bottom:5px}
+  .bd-input-row input{width:100%;min-width:0;padding:10px 2px;font-size:12px;border-radius:9px}
+  .bd-column .bd-add{font-size:23px;padding:6px 2px}
+  .bd-column .bd-add-secondary{font-size:10px;padding:6px 2px}
+  .bd-column .column-total{font-size:10px;padding:3px 0}
+}
+@media(max-width:360px){
+  .bd-actions{gap:9px}
+  .bd-actions button{font-size:20px}
+  .bd-selectors{gap:5px;padding-left:6px;padding-right:6px}
+  .bd-summary{font-size:9px}
+  .bd-send{font-size:11px;padding:9px 7px}
+  .bd-column h2{font-size:9px}
+  .bd-input-row input{font-size:11px}
+}
+@media(min-width:481px) and (max-width:699px){
+  .bd-columns{min-height:calc(100dvh - 290px)}
+  .bd-items{min-height:clamp(250px,55dvh,520px);max-height:55dvh}
+}
+
 </style>
 </head>
 <body>
