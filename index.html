@@ -365,7 +365,50 @@ let activeNumericInput=null;
 function keyInput(key){if(!activeNumericInput)return;if(key==='done'){activeNumericInput.blur();return}if(key==='clear'){activeNumericInput.value=activeNumericInput.value.slice(0,-1)}else{const max=activeNumericInput.maxLength>0?activeNumericInput.maxLength:12;if(activeNumericInput.value.length<max)activeNumericInput.value+=key}activeNumericInput.dispatchEvent(new Event('input',{bubbles:true}))}
 document.querySelectorAll('#bet input[inputmode="numeric"],#bet input[inputmode="decimal"]').forEach(el=>el.addEventListener('focus',()=>activeNumericInput=el));
 function clearCurrentBets(){if(!visualBets.length){alert('No hay apuestas para borrar.');return}if(confirm('¿Borrar todas las jugadas de esta lista?')){clearVisual();document.getElementById('saveStatus').classList.add('hidden');document.getElementById('sendStatus').classList.add('hidden')}}
-function sendCurrentBets(){saveCurrent();const st=document.getElementById('sendStatus');st.classList.remove('hidden','ok','warn','error');if(getBets().length){st.classList.add('ok');st.textContent='Lista guardada en este teléfono. No ha sido recibida por la banca porque aún falta conectar el servidor.'}else{st.classList.add('warn');st.textContent='No hay apuestas para enviar.'}}
+function excelEscape(value){return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;')}
+function excelCell(value,type){return '<Cell><Data ss:Type="'+(type||'String')+'">'+excelEscape(value)+'</Data></Cell>'}
+async function sendCurrentBets(){
+ const bets=getBets();
+ const st=document.getElementById('sendStatus');
+ st.classList.remove('hidden','ok','warn','error');
+ if(!bets.length){st.classList.add('warn');st.textContent='No hay jugadas para enviar. Añade o pega las apuestas primero.';return}
+ const gross=bets.reduce((sum,b)=>sum+Number(b.amount||0),0);
+ const rate=Number(localStorage.getItem(DISCOUNT_KEY)||10);
+ const clean=gross*(1-rate/100);
+ const rows=[];
+ rows.push('<Row>'+['Número','Modalidad','Nombre','Cantidad / detalle','Importe (CUP)'].map(x=>excelCell(x)).join('')+'</Row>');
+ bets.forEach(b=>{
+  const detail=b.group==='fixed'?'Fijo: '+money(b.fixedAmount||0)+' / Corrido: '+money(b.corridoAmount||0):b.group==='parle'?'Importe por parle: '+money(b.unitAmount)+' · '+(b.pairCount||0)+' parles':'Importe por jugada: '+money(b.unitAmount||0);
+  rows.push('<Row>'+[b.number,b.modality,b.name||'',detail,Number(b.amount||0)].map((x,i)=>excelCell(x,i===4?'Number':'String')).join('')+'</Row>');
+ });
+ rows.push('<Row>'+excelCell('')+'</Row>');
+ rows.push('<Row>'+excelCell('Lotería')+excelCell(document.getElementById('lottery').value)+'</Row>');
+ rows.push('<Row>'+excelCell('Horario')+excelCell(document.getElementById('draw').value)+'</Row>');
+ rows.push('<Row>'+excelCell('Fecha')+excelCell(new Date().toLocaleString('es-ES'))+'</Row>');
+ rows.push('<Row>'+excelCell('Recogido bruto')+excelCell(gross,'Number')+'</Row>');
+ rows.push('<Row>'+excelCell('Descuento')+excelCell(rate+' %')+'</Row>');
+ rows.push('<Row>'+excelCell('Importe descontado')+excelCell(gross*rate/100,'Number')+'</Row>');
+ rows.push('<Row>'+excelCell('LIMPIO')+excelCell(clean,'Number')+'</Row>');
+ const xml='<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Lista de apuestas"><Table>'+rows.join('')+'</Table></Worksheet></Workbook>';
+ const blob=new Blob([xml],{type:'application/vnd.ms-excel;charset=utf-8'});
+ const stamp=new Date().toISOString().slice(0,10);
+ const file=new File([blob],'BANCA_DORADA_'+stamp+'.xls',{type:'application/vnd.ms-excel'});
+ saveCurrent();
+ try{
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   st.classList.add('info');st.textContent='Preparando el Excel para compartir…';
+   await navigator.share({files:[file],title:'Lista BANCA DORADA',text:'Lista de apuestas · '+document.getElementById('lottery').value+' · '+document.getElementById('draw').value});
+   st.classList.add('ok');st.textContent='Se abrió la opción de compartir. Selecciona WhatsApp y el destinatario para enviar el Excel.';
+  }else{
+   const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+   st.classList.add('warn');st.textContent='El Excel se descargó en tu teléfono. Abre WhatsApp, entra al chat y adjúntalo desde Documentos.';
+  }
+ }catch(error){
+  if(error&&error.name==='AbortError'){st.classList.add('warn');st.textContent='Compartir se canceló. La lista quedó guardada y puedes volver a pulsar Enviar.';return}
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  st.classList.add('warn');st.textContent='El Excel se descargó. Si no se abrió WhatsApp, adjúntalo desde Documentos.';
+ }
+}
 function addVisual(){addTraditional('fixed')}
 function removeVisual(i){visualBets.splice(i,1);renderVisual()}
 function clearVisual(){visualBets=[];renderVisual();['fixedNumber','fixedAmount','corridoAmount','parleNumber','parleAmount','pick3Number','pick3Amount'].forEach(id=>document.getElementById(id).value='')}
