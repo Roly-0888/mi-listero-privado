@@ -122,12 +122,10 @@ body.bet-screen #bet.page.active{display:block;min-height:100vh;background:#0808
 }
 
 
-/* Flecha pequeña para regresar a Apostar desde las demás secciones */
-.home-back{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;margin:0 0 12px;background:transparent;color:#f6cf63;border:0;border-radius:50%;font-size:23px;line-height:1;cursor:pointer}
+/* Crucecita en la esquina superior derecha para volver a Apostar */
+main .page:not(#bet){position:relative;padding-top:0;padding-right:42px}
+.home-back{position:absolute;top:0;right:0;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;margin:0;background:transparent;color:#f6cf63;border:0;border-radius:50%;font-size:25px;font-weight:300;line-height:1;cursor:pointer}
 .home-back:active{background:#3a2d16}
-#bet .bd-top .home-back{margin:0 8px 0 0;background:transparent;border:0}
-#bet .bd-top{justify-content:flex-start}
-#bet .bd-top .bd-actions{margin-left:auto}
 
 </style>
 </head>
@@ -218,18 +216,13 @@ let visualBets=[];let parsedBets=[];let currentDetail=null;
 
 function addHomeBackButtons(){
  document.querySelectorAll("main .page:not(#bet)").forEach(page=>{
-  if(page.querySelector(":scope > .home-back") || page.querySelector(".bd-top .home-back")) return;
+  if(page.querySelector(":scope > .home-back")) return;
   const back=document.createElement("button");
   back.type="button";back.className="home-back";
-  back.setAttribute("aria-label","Volver a la página principal");
-  back.innerHTML="←";
+  back.setAttribute("aria-label","Cerrar sección y volver a Apostar");
+  back.innerHTML="×";
   back.addEventListener("click",()=>showPage("bet"));
-  if(page.id==="bet"){
-   const top=page.querySelector(".bd-top");
-   if(top) top.insertBefore(back,top.firstChild);
-  }else{
-   page.insertBefore(back,page.firstChild);
-  }
+  page.insertBefore(back,page.firstChild);
  });
 }
 
