@@ -214,6 +214,18 @@ body[data-theme="light"] .bd-fixed-row,body[data-theme="light"] .bd-fixed-option
   main .page:not(#bet)>.sub{margin-top:6px;margin-bottom:12px;}
   main .page:not(#bet)>.panel{margin-top:10px;}
 }
+
+
+/* Forzar el inicio superior de las páginas internas en teléfonos */
+@media(max-width:720px){
+  #appShell{display:block!important;min-height:100dvh;}
+  #appShell .layout{display:block!important;min-height:0!important;height:auto!important;}
+  #appShell main{display:block!important;position:static!important;top:0!important;transform:none!important;margin:0!important;padding:4px 12px 24px!important;width:100%!important;max-width:none!important;}
+  #appShell main>.page.active:not(#bet){display:block!important;position:relative!important;top:0!important;transform:none!important;margin:0!important;padding:0 38px 24px 0!important;}
+  #appShell main>.page.active:not(#bet)>h1{margin:0 0 8px!important;padding:0!important;}
+  #appShell main>.page.active:not(#bet)>.sub{margin:0 0 12px!important;}
+  #appShell main>.page.active:not(#bet)>.panel{margin:8px 0 0!important;}
+}
 </style>
 </head>
 <body>
