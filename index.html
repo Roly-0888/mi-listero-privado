@@ -122,10 +122,10 @@ body.bet-screen #bet.page.active{display:block;min-height:100vh;background:#0808
 }
 
 
-/* Flecha de regreso a la página principal en cada sección */
-.home-back{display:inline-flex;align-items:center;gap:7px;background:#17140d;color:#f6cf63;border:1px solid #a88732;border-radius:9px;padding:8px 13px;margin:0 0 14px;font-weight:bold;cursor:pointer}
+/* Flecha pequeña para regresar a Apostar desde las demás secciones */
+.home-back{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;margin:0 0 12px;background:transparent;color:#f6cf63;border:0;border-radius:50%;font-size:23px;line-height:1;cursor:pointer}
 .home-back:active{background:#3a2d16}
-#bet .bd-top .home-back{margin:0 8px 0 0;padding:3px 9px;font-size:22px;background:transparent;border:0}
+#bet .bd-top .home-back{margin:0 8px 0 0;background:transparent;border:0}
 #bet .bd-top{justify-content:flex-start}
 #bet .bd-top .bd-actions{margin-left:auto}
 
@@ -224,7 +224,7 @@ function addHomeBackButtons(){
   const back=document.createElement("button");
   back.type="button";back.className="home-back";
   back.setAttribute("aria-label","Volver a la página principal");
-  back.innerHTML="← <span>Apostar</span>";
+  back.innerHTML="←";
   back.addEventListener("click",()=>showPage("bet"));
   if(page.id==="bet"){
    const top=page.querySelector(".bd-top");
