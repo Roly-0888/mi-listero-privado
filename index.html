@@ -166,7 +166,6 @@ body.bet-screen #bet.page.active{display:block;min-height:100vh;background:#0808
 <aside id="sidebar">
  <div class="profile"><div class="avatar">BD</div><strong>Mi cuenta</strong><small>Primera versión de prueba</small></div>
  <nav id="nav">
-  <button class="active" onclick="showPage('home',this)">⌂ Inicio</button>
   <button onclick="showPage('bet',this)">＋ Apostar</button>
   <button onclick="showPage('lists',this)">▤ Listas (Offline)</button>
   <button onclick="showPage('results',this)">★ Resultados ganadores</button>
@@ -176,12 +175,6 @@ body.bet-screen #bet.page.active{display:block;min-height:100vh;background:#0808
  </nav>
 </aside>
 <main>
-<section id="home" class="page active">
- <h1>Bienvenido a BANCA DORADA</h1><p class="sub">Tu control, tu negocio, tu tranquilidad.</p>
- <div class="cards"><div class="card"><small>Listas guardadas en este teléfono</small><strong id="homeLists">0</strong></div><div class="card"><small>Estado de conexión</small><strong id="connection">—</strong></div></div>
- <div class="panel"><h2>Panel principal</h2><p>Registra y organiza las jugadas desde el área de apuestas.</p><button class="btn" onclick="showPage('bet')">Ir a Apostar</button><button class="btn secondary" onclick="showPage('lists')">Ver mis listas</button></div>
- <div class="status info">Esta primera etapa guarda listas en este dispositivo. Todavía no envía apuestas a una banca central ni sincroniza entre teléfonos.</div>
-</section>
 <section id="bet" class="page bet-page">
  <div class="bd-top"><button class="bd-menu" onclick="toggleMenu()" aria-label="Menú">☰</button><div class="bd-actions"><button onclick="showPage('history')" aria-label="Historial">▣</button><button onclick="toggleTextImport()" aria-label="Importar texto">◆</button><button onclick="showPage('support')" aria-label="Avisos">⚠</button><button onclick="showPage('results')" aria-label="Resultados">#</button></div></div>
  <div class="bd-brand">BANCA DORADA</div>
@@ -226,13 +219,13 @@ const STORE_KEY='banca_dorada_local_lists_v1';
 let visualBets=[];let parsedBets=[];let currentDetail=null;
 
 function addHomeBackButtons(){
- document.querySelectorAll("main .page:not(#home)").forEach(page=>{
+ document.querySelectorAll("main .page:not(#bet)").forEach(page=>{
   if(page.querySelector(":scope > .home-back") || page.querySelector(".bd-top .home-back")) return;
   const back=document.createElement("button");
   back.type="button";back.className="home-back";
   back.setAttribute("aria-label","Volver a la página principal");
-  back.innerHTML="← <span>Inicio</span>";
-  back.addEventListener("click",()=>showPage("home"));
+  back.innerHTML="← <span>Apostar</span>";
+  back.addEventListener("click",()=>showPage("bet"));
   if(page.id==="bet"){
    const top=page.querySelector(".bd-top");
    if(top) top.insertBefore(back,top.firstChild);
@@ -267,8 +260,8 @@ function clearText(){document.getElementById('betText').value='';parsedBets=[];r
 function verifyCurrent(){const bets=getBets();const st=document.getElementById('saveStatus');st.classList.remove('hidden','ok','warn','error');if(!bets.length){st.classList.add('warn');st.textContent='No hay jugadas para verificar. Añade jugadas o pega el texto y organízalo primero.';return}st.classList.add('ok');st.textContent='Verificación básica completada: '+bets.length+' jugadas y total de '+money(bets.reduce((s,b)=>s+b.amount,0))+' CUP. Confirma que todo esté correcto. Las tarifas y límites oficiales aún no están conectados.'}
 function readLists(){try{return JSON.parse(localStorage.getItem(STORE_KEY)||'[]')}catch(e){return[]}}
 function writeLists(data){localStorage.setItem(STORE_KEY,JSON.stringify(data))}
-function saveCurrent(){const bets=getBets();const st=document.getElementById('saveStatus');st.classList.remove('hidden','ok','warn','error');if(!bets.length){st.classList.add('warn');st.textContent='No hay jugadas. Añade o verifica las jugadas antes de guardar.';return}const total=bets.reduce((s,b)=>s+b.amount,0);const list={id:Date.now(),date:new Date().toLocaleString('es-ES'),lottery:document.getElementById('lottery').value,draw:document.getElementById('draw').value,notes:document.getElementById('notes').value.trim(),bets:bets.map(b=>({...b})),total};const all=readLists();all.unshift(list);try{writeLists(all)}catch(e){st.classList.add('error');st.textContent='No se pudo guardar en este teléfono. Comprueba el espacio disponible.';return}st.classList.add('ok');st.textContent='Lista guardada en este teléfono. Todavía no se ha enviado al banquero ni constituye una apuesta recibida por la banca.';document.getElementById('homeLists').textContent=all.length;renderLists()}
-function renderLists(){const all=readLists();document.getElementById('homeLists').textContent=all.length;const box=document.getElementById('savedLists');if(!all.length){box.className='empty';box.textContent='No hay listas guardadas todavía.';return}box.className='';box.innerHTML=all.map(l=>'<div class="list-row"><div><b>'+esc(l.lottery)+' · '+esc(l.draw)+'</b><br><small class="muted">'+esc(l.date)+' · '+l.bets.length+' jugadas · '+money(l.total)+' CUP</small></div><div class="list-actions"><button class="btn secondary" onclick="openDetail('+l.id+')">Abrir</button><button class="btn danger" onclick="deleteList('+l.id+')">Borrar</button></div></div>').join('')}
+function saveCurrent(){const bets=getBets();const st=document.getElementById('saveStatus');st.classList.remove('hidden','ok','warn','error');if(!bets.length){st.classList.add('warn');st.textContent='No hay jugadas. Añade o verifica las jugadas antes de guardar.';return}const total=bets.reduce((s,b)=>s+b.amount,0);const list={id:Date.now(),date:new Date().toLocaleString('es-ES'),lottery:document.getElementById('lottery').value,draw:document.getElementById('draw').value,notes:document.getElementById('notes').value.trim(),bets:bets.map(b=>({...b})),total};const all=readLists();all.unshift(list);try{writeLists(all)}catch(e){st.classList.add('error');st.textContent='No se pudo guardar en este teléfono. Comprueba el espacio disponible.';return}st.classList.add('ok');st.textContent='Lista guardada en este teléfono. Todavía no se ha enviado al banquero ni constituye una apuesta recibida por la banca.';const homeCount=document.getElementById('homeLists');if(homeCount)homeCount.textContent=all.length;renderLists()}
+function renderLists(){const all=readLists();const homeCount=document.getElementById('homeLists');if(homeCount)homeCount.textContent=all.length;const box=document.getElementById('savedLists');if(!all.length){box.className='empty';box.textContent='No hay listas guardadas todavía.';return}box.className='';box.innerHTML=all.map(l=>'<div class="list-row"><div><b>'+esc(l.lottery)+' · '+esc(l.draw)+'</b><br><small class="muted">'+esc(l.date)+' · '+l.bets.length+' jugadas · '+money(l.total)+' CUP</small></div><div class="list-actions"><button class="btn secondary" onclick="openDetail('+l.id+')">Abrir</button><button class="btn danger" onclick="deleteList('+l.id+')">Borrar</button></div></div>').join('')}
 function openDetail(id){const l=readLists().find(x=>x.id===id);if(!l)return;currentDetail=l;document.getElementById('listDetail').classList.remove('hidden');document.getElementById('detailContent').innerHTML='<p>'+esc(l.lottery)+' · '+esc(l.draw)+'<br>'+esc(l.date)+'</p>'+l.bets.map(b=>'<div class="bet-row"><span>'+esc(b.number)+' · '+esc(b.modality)+'</span><b>'+money(b.amount)+' CUP</b></div>').join('')+'<p class="total">Total: '+money(l.total)+' CUP</p>'+(l.notes?'<p>Notas: '+esc(l.notes)+'</p>':'');}
 function deleteList(id){if(!confirm('¿Borrar esta lista guardada de este teléfono?'))return;writeLists(readLists().filter(x=>x.id!==id));renderLists();document.getElementById('listDetail').classList.add('hidden')}
 function hideDetail(){document.getElementById('listDetail').classList.add('hidden')}
