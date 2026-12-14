@@ -203,6 +203,17 @@ body[data-theme="light"] .bd-fixed-row,body[data-theme="light"] .bd-fixed-option
 .price-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.price-field small{display:block;color:var(--muted);font-size:11px;margin-top:5px}@media(max-width:480px){.price-grid{grid-template-columns:1fr}}
 
 .bd-mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px;background:#080808}.bd-mode-tab{border:1px solid #8d6c27;border-radius:22px;padding:11px 8px;background:#171717;color:#d6ad52;font-weight:bold}.bd-mode-tab.active{background:#ffd45d;color:#171109}.bd-textmode{padding:12px!important}.bd-textmode textarea{min-height:190px;background:#151515;border:1px solid #8d6c27;border-radius:12px;color:#fff;line-height:1.5}.bd-textmode .toolbar{gap:6px}.bd-textmode .toolbar .btn{padding:9px 10px;font-size:12px}.mix-keypad{margin:12px 0;padding:10px;border:1px solid #493a1c;border-radius:10px;background:#111}.mix-error-line{padding:9px;margin:6px 0;border:1px solid #9b3434;background:#351919;color:#ffe1e1;border-radius:8px;font-size:12px}.mix-bet-line{padding:9px;margin:6px 0;border:1px solid #493a1c;background:#171717;border-radius:8px;display:flex;justify-content:space-between;gap:8px;font-size:13px}@media(max-width:380px){.bd-mode-tab{font-size:11px;padding:10px 4px}}
+
+
+/* Precios y descuento: contenido anclado arriba y visible en móviles */
+@media(max-width:720px){
+  .layout{display:block;min-height:calc(100dvh - 62px)}
+  main{margin:0 auto!important;padding:10px 14px 24px!important;width:100%;}
+  main .page:not(#bet){position:relative;margin:0!important;padding:0 38px 24px 0!important;}
+  main .page:not(#bet)>h1{margin-top:0;padding-top:2px;}
+  main .page:not(#bet)>.sub{margin-top:6px;margin-bottom:12px;}
+  main .page:not(#bet)>.panel{margin-top:10px;}
+}
 </style>
 </head>
 <body>
