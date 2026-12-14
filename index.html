@@ -121,6 +121,14 @@ body.bet-screen #bet.page.active{display:block;min-height:100vh;background:#0808
   .bd-items{min-height:clamp(250px,55dvh,520px);max-height:55dvh}
 }
 
+
+/* Flecha de regreso a la página principal en cada sección */
+.home-back{display:inline-flex;align-items:center;gap:7px;background:#17140d;color:#f6cf63;border:1px solid #a88732;border-radius:9px;padding:8px 13px;margin:0 0 14px;font-weight:bold;cursor:pointer}
+.home-back:active{background:#3a2d16}
+#bet .bd-top .home-back{margin:0 8px 0 0;padding:3px 9px;font-size:22px;background:transparent;border:0}
+#bet .bd-top{justify-content:flex-start}
+#bet .bd-top .bd-actions{margin-left:auto}
+
 </style>
 </head>
 <body>
@@ -216,6 +224,24 @@ function logoutLocal(){sessionStorage.removeItem("banca_dorada_session");documen
 function initLocalAuth(){const account=localStorage.getItem(AUTH_KEY);if(account){document.getElementById("firstSetup").classList.add("hidden");document.getElementById("loginForm").classList.remove("hidden");}else{document.getElementById("firstSetup").classList.remove("hidden");document.getElementById("loginForm").classList.add("hidden");}if(sessionStorage.getItem("banca_dorada_session")==="active"){document.getElementById("authScreen").classList.add("hidden");document.getElementById("appShell").classList.remove("hidden");showPage("bet");}}
 const STORE_KEY='banca_dorada_local_lists_v1';
 let visualBets=[];let parsedBets=[];let currentDetail=null;
+
+function addHomeBackButtons(){
+ document.querySelectorAll("main .page:not(#home)").forEach(page=>{
+  if(page.querySelector(":scope > .home-back") || page.querySelector(".bd-top .home-back")) return;
+  const back=document.createElement("button");
+  back.type="button";back.className="home-back";
+  back.setAttribute("aria-label","Volver a la página principal");
+  back.innerHTML="← <span>Inicio</span>";
+  back.addEventListener("click",()=>showPage("home"));
+  if(page.id==="bet"){
+   const top=page.querySelector(".bd-top");
+   if(top) top.insertBefore(back,top.firstChild);
+  }else{
+   page.insertBefore(back,page.firstChild);
+  }
+ });
+}
+
 function toggleTheme(){const next=document.body.dataset.theme==='light'?'dark':'light';document.body.dataset.theme=next;localStorage.setItem('banca_dorada_theme',next)}
 function toggleTextImport(){const opening=document.getElementById('textMode').classList.contains('hidden');document.getElementById('textMode').classList.toggle('hidden',!opening);document.getElementById('visualMode').classList.toggle('hidden',opening)}
 function addTraditional(group){let number,modality,amount;if(group==='fixed'){number=document.getElementById('fixedNumber').value.trim();const fixedAmount=Number(document.getElementById('fixedAmount').value);const corridoAmount=Number(document.getElementById('corridoAmount').value);if(!fixedAmount&&!corridoAmount){alert('Escribe la cantidad de Fijo, Corrido o ambas.');return}if(fixedAmount){const err=validate(number,'Fijo',fixedAmount);if(err){alert(err);return}visualBets.push({group:'fixed',number,modality:'Fijo',amount:fixedAmount})}if(corridoAmount){const err=validate(number,'Corrido',corridoAmount);if(err){alert(err);return}visualBets.push({group:'fixed',number,modality:'Corrido',amount:corridoAmount})}['fixedNumber','fixedAmount','corridoAmount'].forEach(id=>document.getElementById(id).value='');renderVisual();return}else if(group==='parle'){number=document.getElementById('parleNumber').value.trim();modality='Parle';amount=Number(document.getElementById('parleAmount').value)}else{number=document.getElementById('pick3Number').value.trim();modality='Pick 3';amount=Number(document.getElementById('pick3Amount').value)}const err=validate(number,modality,amount);if(err){alert(err);return}visualBets.push({group,number,modality,amount});const ids={parle:['parleNumber','parleAmount'],pick3:['pick3Number','pick3Amount']};ids[group].forEach(id=>document.getElementById(id).value='');renderVisual()}
@@ -248,7 +274,7 @@ function deleteList(id){if(!confirm('¿Borrar esta lista guardada de este teléf
 function hideDetail(){document.getElementById('listDetail').classList.add('hidden')}
 function copyDetail(){if(!currentDetail)return;const l=currentDetail;const t=l.lottery+' · '+l.draw+'\n'+l.date+'\n'+l.bets.map(b=>b.number+' '+b.modality+' '+b.amount+' CUP').join('\n')+'\nTOTAL: '+l.total+' CUP';if(navigator.clipboard?.writeText){navigator.clipboard.writeText(t).then(()=>alert('Lista copiada.')).catch(()=>alert(t))}else alert(t)}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-document.getElementById('connection').textContent=navigator.onLine?'Conectado':'Sin conexión';window.addEventListener('online',()=>document.getElementById('connection').textContent='Conectado');window.addEventListener('offline',()=>document.getElementById('connection').textContent='Sin conexión');document.body.dataset.theme=localStorage.getItem('banca_dorada_theme')||'dark';renderVisual();renderParsed();renderLists();initLocalAuth();
+document.getElementById('connection').textContent=navigator.onLine?'Conectado':'Sin conexión';window.addEventListener('online',()=>document.getElementById('connection').textContent='Conectado');window.addEventListener('offline',()=>document.getElementById('connection').textContent='Sin conexión');document.body.dataset.theme=localStorage.getItem('banca_dorada_theme')||'dark';renderVisual();renderParsed();renderLists();addHomeBackButtons();initLocalAuth();
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 </script>
 </body></html>
