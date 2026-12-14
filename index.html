@@ -519,23 +519,61 @@ function submitWinningResult(){
 }
 
 function readWinningResults(){try{return JSON.parse(localStorage.getItem(RESULTS_KEY)||'[]')||[]}catch(e){return[]}}
+function winnerSummary(r){
+ const groups=new Map();
+ (r.winners||[]).forEach(function(w){
+  const name=String(w.name||'Sin nombre').trim()||'Sin nombre';
+  if(!groups.has(name))groups.set(name,{name,labels:[],prize:0});
+  const item=groups.get(name);
+  const raw=String(w.modality||'');
+  let label;
+  if(/^Fijo\b/i.test(raw))label='F';
+  else if(/^Corrido\b/i.test(raw))label='C';
+  else if(/^Centena\b/i.test(raw))label='Centena';
+  else if(/^Parlet/i.test(raw))label='Parlé';
+  else label=raw||'Premio';
+  if(!item.labels.includes(label))item.labels.push(label);
+  item.prize+=Number(w.prize)||0;
+ });
+ return Array.from(groups.values()).map(function(w){
+  let labels=w.labels;
+  if(labels.includes('F')&&labels.includes('C'))labels=['F y C',...labels.filter(x=>x!=='F'&&x!=='C')];
+  return {...w,description:labels.join(' + ')};
+ });
+}
 function renderWinners(){
  const box=document.getElementById('winnersList');if(!box)return;const records=readWinningResults();
  if(!records.length){box.innerHTML='<p class="empty">Todavía no hay publicaciones. Procesa un resultado para generar la etiqueta de ganadores.</p>';return}
  box.innerHTML=records.map(function(r){
-  const rows=(r.winners||[]).map(function(w){return '<div class="winner-row"><span><b>'+esc(w.name||'Sin nombre')+'</b><br><small>'+esc(w.number||'')+' · '+esc(w.modality||'')+'</small></span><strong>'+money(w.prize)+' CUP</strong></div>'}).join('');
-  return '<article class="winner-poster"><h2>✦ GANADORES DE '+esc(String(r.lottery||'').toUpperCase())+' ✦</h2><div class="winner-meta">'+esc(r.date||'')+' · '+esc(r.draw||'')+'<br>Resultado: '+esc(r.raw||'')+'</div>'+(rows||'<p style="text-align:center">No hubo jugadas ganadoras.</p>')+'<div class="winner-row"><b>Total de premios</b><strong>'+money(r.totalPrize)+' CUP</strong></div><p style="text-align:center;color:#e9c85d;font-weight:bold">¡Felicidades a los ganadores!</p><p style="text-align:center;letter-spacing:3px;color:#e9c85d">BANCA DORADA</p><div class="winner-actions"><button class="btn" type="button" onclick="shareWinnerImage('+Number(r.id)+')">Compartir imagen</button></div></article>';
+  const rows=winnerSummary(r).map(function(w){return '<div class="winner-row"><span><b>'+esc(w.name)+'</b><br><small>ganó '+esc(w.description)+'</small></span><strong>'+money(w.prize)+' CUP</strong></div>'}).join('');
+  return '<article class="winner-poster"><h2>✦ GANADORES DE '+esc(String(r.lottery||'').toUpperCase())+' ✦</h2><div class="winner-meta">'+esc(r.date||'')+' · '+esc(r.draw||'')+'</div>'+(rows||'<p style="text-align:center">No hubo ganadores.</p>')+'<div class="winner-row"><b>Total de premios</b><strong>'+money(r.totalPrize)+' CUP</strong></div><p style="text-align:center;color:#e9c85d;font-weight:bold">¡Felicidades a los ganadores!</p><p style="text-align:center;letter-spacing:3px;color:#e9c85d">BANCA DORADA</p><div class="winner-actions"><button class="btn" type="button" onclick="shareWinnerImage('+Number(r.id)+')">Compartir imagen</button></div></article>';
  }).join('');
 }
 function createWinnerCanvas(r){
- const wins=r.winners||[],rowH=68,width=900,height=Math.max(570,390+wins.length*rowH);
+ const wins=winnerSummary(r),rowH=94,width=1000,top=360,bottom=210,height=Math.max(650,top+Math.max(1,wins.length)*rowH+bottom);
  const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const c=canvas.getContext('2d');
- c.fillStyle='#080808';c.fillRect(0,0,width,height);c.strokeStyle='#c9a43b';c.lineWidth=5;c.strokeRect(22,22,width-44,height-44);
- c.textAlign='center';c.fillStyle='#e9c85d';c.font='bold 42px Georgia';c.fillText('✦ BANCA DORADA ✦',450,100);c.font='bold 36px Georgia';c.fillText('GANADORES DE '+String(r.lottery||'').toUpperCase(),450,165);
- c.fillStyle='#d7c99c';c.font='23px Arial';c.fillText(String(r.date||'')+' · '+String(r.draw||''),450,210);c.fillStyle='#f5e7bd';c.font='bold 26px Arial';c.fillText('Resultado: '+String(r.raw||''),450,255);
- let y=320;if(!wins.length){c.font='25px Arial';c.fillText('No hubo jugadas ganadoras',450,y+20)}
- wins.forEach(function(w){c.strokeStyle='rgba(201,164,59,.35)';c.beginPath();c.moveTo(75,y+rowH-10);c.lineTo(825,y+rowH-10);c.stroke();c.textAlign='left';c.fillStyle='#f5e7bd';c.font='bold 24px Arial';c.fillText(String(w.name||'Sin nombre')+' · '+String(w.number||''),78,y+22);c.fillStyle='#c9b77e';c.font='19px Arial';c.fillText(String(w.modality||''),78,y+49);c.textAlign='right';c.fillStyle='#f0d36b';c.font='bold 24px Arial';c.fillText(money(w.prize)+' CUP',822,y+32);y+=rowH});
- c.textAlign='center';c.fillStyle='#e9c85d';c.font='bold 27px Georgia';c.fillText('TOTAL PREMIOS: '+money(r.totalPrize)+' CUP',450,height-105);c.fillStyle='#f5e7bd';c.font='italic 24px Georgia';c.fillText('¡Felicidades a los ganadores!',450,height-62);return canvas;
+ const bg=c.createLinearGradient(0,0,width,height);bg.addColorStop(0,'#050505');bg.addColorStop(.5,'#17120a');bg.addColorStop(1,'#050505');c.fillStyle=bg;c.fillRect(0,0,width,height);
+ c.strokeStyle='#d9b64e';c.lineWidth=5;c.strokeRect(24,24,width-48,height-48);c.strokeStyle='rgba(217,182,78,.45)';c.lineWidth=1.5;c.strokeRect(39,39,width-78,height-78);
+ c.textAlign='center';c.fillStyle='#f4d878';c.font='bold 48px Georgia';c.fillText('✦ BANCA DORADA ✦',500,112);
+ c.fillStyle='#fff0bd';c.font='bold 39px Georgia';c.fillText('GANADORES',500,190);
+ c.fillStyle='#d9b64e';c.font='bold 30px Arial';c.fillText(String(r.lottery||'').toUpperCase(),500,244);
+ c.fillStyle='#e8dcb9';c.font='23px Arial';c.fillText(String(r.date||'')+'  ·  '+String(r.draw||''),500,292);
+ let y=top;
+ if(!wins.length){c.fillStyle='#f5e7bd';c.font='27px Arial';c.fillText('No hubo ganadores',500,y+45)}
+ wins.forEach(function(w,i){
+  const x=78,wid=844;
+  const card=c.createLinearGradient(x,y,x+wid,y+rowH);card.addColorStop(0,'#211a0c');card.addColorStop(.5,'#30230c');card.addColorStop(1,'#171208');
+  c.fillStyle=card;c.beginPath();c.roundRect(x,y,wid,rowH-12,18);c.fill();
+  c.strokeStyle='rgba(226,190,86,.8)';c.lineWidth=2;c.stroke();
+  c.textAlign='left';c.fillStyle='#fff0c2';c.font='bold 30px Arial';c.fillText(String(w.name).slice(0,30),x+28,y+37);
+  c.fillStyle='#e2c66d';c.font='23px Arial';c.fillText('ganó '+String(w.description).slice(0,36),x+28,y+68);
+  c.textAlign='right';c.fillStyle='#ffdf78';c.font='bold 31px Arial';c.fillText(money(w.prize)+' CUP',x+wid-28,y+54);
+  y+=rowH;
+ });
+ c.textAlign='center';c.fillStyle='#f3d36f';c.font='bold 31px Georgia';c.fillText('TOTAL PREMIOS: '+money(r.totalPrize)+' CUP',500,height-125);
+ c.fillStyle='#fff0c2';c.font='italic 27px Georgia';c.fillText('¡Felicidades a todos nuestros ganadores!',500,height-78);
+ c.fillStyle='#d9b64e';c.font='bold 25px Georgia';c.fillText('✦  BANCA DORADA  ✦',500,height-43);
+ return canvas;
 }
 async function shareWinnerImage(id){
  const r=readWinningResults().find(function(x){return Number(x.id)===Number(id)});if(!r)return;const canvas=createWinnerCanvas(r);
