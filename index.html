@@ -444,7 +444,7 @@ document.querySelectorAll('#bet input[inputmode="numeric"],#bet input[inputmode=
 function clearCurrentBets(){if(!visualBets.length){alert('No hay apuestas para borrar.');return}if(confirm('¿Borrar todas las jugadas de esta lista?')){clearVisual();document.getElementById('saveStatus').classList.add('hidden');document.getElementById('sendStatus').classList.add('hidden')}}
 function excelEscape(value){return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;')}
 function excelCell(value,type){return '<Cell><Data ss:Type="'+(type||'String')+'">'+excelEscape(value)+'</Data></Cell>'}
-async function sendCurrentBets(){
+function sendCurrentBets(){
  const st=document.getElementById('sendStatus');
  if(!st){alert('No se encontró el estado de envío. Recarga BANCA DORADA e inténtalo de nuevo.');return}
  st.className='status info';
