@@ -230,6 +230,7 @@ body[data-theme="light"] .bd-fixed-row,body[data-theme="light"] .bd-fixed-option
 }
 #winnersList .winner-poster{background:#090909;color:#f5e7bd;border:2px solid #c9a43b;border-radius:14px;padding:18px;margin:12px 0}#winnersList .winner-poster h2{text-align:center;color:#e9c85d;margin:0 0 8px}#winnersList .winner-meta{text-align:center;color:#d7c99c;font-size:13px;margin-bottom:14px}#winnersList .winner-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(201,164,59,.35)}#winnersList .winner-row strong:last-child{white-space:nowrap;color:#f0d36b}#winnersList .winner-actions{margin-top:14px}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 <body>
 <section id="authScreen" class="auth-screen">
@@ -271,7 +272,7 @@ body[data-theme="light"] .bd-fixed-row,body[data-theme="light"] .bd-fixed-option
  <div class="bd-brand">BANCA DORADA</div>
  <div class="bd-selectors"><select id="lottery" aria-label="Lotería" onchange="updateClosingNotice()"><option value="Florida">🦩 florida 🦩</option><option value="Georgia">🍑 georgia</option><option value="New York">🗽 new york</option></select><select id="draw" aria-label="Horario" onchange="updateClosingNotice()"><option value="Noche">🌙 noche 13:00–21:45</option><option value="Mediodía">☀ mediodía</option></select></div>
  <div id="closingNotice" class="status error hidden" role="alert">APUESTAS CERRADAS. HORARIO FINALIZADO</div>
-  <div class="bd-summary"><div>Recogido <strong id="collectedMoney">0.00</strong> · Limpio <b id="cleanMoney">Por configurar</b></div><button class="bd-trash" onclick="clearCurrentBets()" aria-label="Vaciar apuestas">▤</button></div>
+  <div class="bd-summary"><div>Recogido <strong id="collectedMoney">0.00</strong> · Limpio <b id="cleanMoney">Por configurar</b></div><button class="bd-trash" onclick="clearCurrentBets()" aria-label="Vaciar apuestas">▤</button><button type="button" class="bd-send" onclick="sendCurrentBets()">Enviar (<span id="sendCount">0</span>)</button></div>
  
   <div class="bd-columns">
    <section class="bd-column"><h2>fijo y corridos</h2><div id="fixedItems" class="bd-items"></div><div class="bd-input-row"><input id="fixedNumber" inputmode="numeric" maxlength="100" placeholder="#"></div><div class="bd-input-row"><input id="fixedAmount" type="number" min="1" inputmode="decimal" placeholder="$ f"><input id="corridoAmount" type="number" min="1" inputmode="decimal" placeholder="$ c"></div><button class="bd-add" onclick="addTraditional('fixed')">＋</button><select id="fixedModality" class="hidden"><option value="Fijo">Fijo</option><option value="Corrido">Corrido</option></select><div id="fixedTotal" class="column-total">0</div></section>
@@ -449,6 +450,53 @@ function csvEscape(value){
  return '"'+s.replace(/"/g,'""')+'"';
 }
 
+async function sendCurrentBets(){
+ if(isCurrentDrawClosed()){alert('APUESTAS CERRADAS. HORARIO FINALIZADO');updateClosingNotice();return;}
+ const bets=getBets();
+ if(!bets.length){alert('No hay jugadas para enviar.');return;}
+ if(typeof XLSX==='undefined'){alert('No se pudo cargar el generador de Excel. Comprueba tu conexión e inténtalo de nuevo.');return;}
+ const lottery=document.getElementById('lottery').value;
+ const draw=document.getElementById('draw').value;
+ const now=new Date();
+ const stamp=now.getFullYear()+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0')+'_'+String(now.getHours()).padStart(2,'0')+String(now.getMinutes()).padStart(2,'0');
+ const rows=bets.map(b=>({
+  'Número(s)':b.number||((b.numbers||[]).join(' ')),
+  'Modalidad':b.modality||'',
+  'Nombre':b.name||'',
+  'Importe (CUP)':Number(b.amount||0),
+  'Importe fijo (CUP)':b.fixedAmount?Number(b.fixedAmount):'',
+  'Importe corrido (CUP)':b.corridoAmount?Number(b.corridoAmount):'',
+  'Importe por parle (CUP)':b.unitAmount?Number(b.unitAmount):'',
+  'Cantidad de parles':b.pairCount||''
+ }));
+ const total=bets.reduce((sum,b)=>sum+Number(b.amount||0),0);
+ const wb=XLSX.utils.book_new();
+ const ws=XLSX.utils.aoa_to_sheet([
+  ['BANCA DORADA'],
+  ['Lotería',lottery,'Horario',draw],
+  ['Fecha',now.toLocaleString('es-ES')],
+  [],
+  Object.keys(rows[0]),
+  ...rows.map(r=>Object.values(r)),
+  [],
+  ['TOTAL (CUP)',total]
+ ]);
+ ws['!cols']=[{wch:20},{wch:20},{wch:20},{wch:16},{wch:18},{wch:20},{wch:20},{wch:18}];
+ XLSX.utils.book_append_sheet(wb,ws,'Apuestas');
+ const data=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+ const file=new File([data],'BANCA_DORADA_'+lottery.replace(/\s+/g,'_')+'_'+draw+'_'+stamp+'.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+ try{
+  if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
+   await navigator.share({files:[file],title:'Apuestas BANCA DORADA',text:lottery+' · '+draw+' · Total '+money(total)+' CUP'});
+  }else{
+   const url=URL.createObjectURL(file);const link=document.createElement('a');link.href=url;link.download=file.name;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+   alert('El archivo Excel se descargó. Abre WhatsApp, entra al chat y adjúntalo desde Documentos o Descargas.');
+  }
+ }catch(error){
+  if(error&&error.name==='AbortError')return;
+  alert('No se pudo abrir el menú para compartir. '+(error&&error.message?error.message:'Inténtalo otra vez.'));
+ }
+}
 function addVisual(){addTraditional('fixed')}
 function removeVisual(i){visualBets.splice(i,1);renderVisual()}
 function clearVisual(){visualBets=[];renderVisual();['fixedNumber','fixedAmount','corridoAmount','parleNumber','parleAmount','pick3Number','pick3Amount'].forEach(id=>document.getElementById(id).value='')}
