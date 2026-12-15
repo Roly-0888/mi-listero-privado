@@ -271,7 +271,7 @@ body[data-theme="light"] .bd-fixed-row,body[data-theme="light"] .bd-fixed-option
  <div class="bd-brand">BANCA DORADA</div>
  <div class="bd-selectors"><select id="lottery" aria-label="Lotería" onchange="updateClosingNotice()"><option value="Florida">🦩 florida 🦩</option><option value="Georgia">🍑 georgia</option><option value="New York">🗽 new york</option></select><select id="draw" aria-label="Horario" onchange="updateClosingNotice()"><option value="Noche">🌙 noche 13:00–21:45</option><option value="Mediodía">☀ mediodía</option></select></div>
  <div id="closingNotice" class="status error hidden" role="alert">APUESTAS CERRADAS. HORARIO FINALIZADO</div>
-  <div class="bd-summary"><div>Recogido <strong id="collectedMoney">0.00</strong> · Limpio <b id="cleanMoney">Por configurar</b></div><button class="bd-trash" onclick="clearCurrentBets()" aria-label="Vaciar apuestas">▤</button><button type="button" class="bd-send" onclick="saveCurrent()">Enviar (<span id="sendCount">0</span>)</button></div>
+  <div class="bd-summary"><div>Recogido <strong id="collectedMoney">0.00</strong> · Limpio <b id="cleanMoney">Por configurar</b></div><button class="bd-trash" onclick="clearCurrentBets()" aria-label="Vaciar apuestas">▤</button></div>
  
   <div class="bd-columns">
    <section class="bd-column"><h2>fijo y corridos</h2><div id="fixedItems" class="bd-items"></div><div class="bd-input-row"><input id="fixedNumber" inputmode="numeric" maxlength="100" placeholder="#"></div><div class="bd-input-row"><input id="fixedAmount" type="number" min="1" inputmode="decimal" placeholder="$ f"><input id="corridoAmount" type="number" min="1" inputmode="decimal" placeholder="$ c"></div><button class="bd-add" onclick="addTraditional('fixed')">＋</button><select id="fixedModality" class="hidden"><option value="Fijo">Fijo</option><option value="Corrido">Corrido</option></select><div id="fixedTotal" class="column-total">0</div></section>
@@ -448,22 +448,7 @@ function csvEscape(value){
  const s=String(value??'');
  return '"'+s.replace(/"/g,'""')+'"';
 }
-function sendCurrentBets(){
- const st=document.getElementById('sendStatus');
- if(!st){alert('No se encontró el estado de guardado. Recarga BANCA DORADA e inténtalo de nuevo.');return}
- st.className='status info';
- if(isCurrentDrawClosed()){st.className='status error';st.textContent='APUESTAS CERRADAS. HORARIO FINALIZADO';updateClosingNotice();return}
- const bets=getBets();
- if(!bets.length){st.className='status warn';st.textContent='No hay jugadas para guardar. Añade o pega las apuestas primero.';return}
- try{
-  saveCurrent();
-  st.className='status ok';
-  st.textContent='Lista guardada correctamente en este teléfono. Todavía no se ha enviado al banquero ni constituye una apuesta recibida por la banca.';
- }catch(error){
-  st.className='status warn';
-  st.textContent='No se pudo guardar la lista: '+(error&&error.message?error.message:'error inesperado')+'.';
- }
-}
+
 function addVisual(){addTraditional('fixed')}
 function removeVisual(i){visualBets.splice(i,1);renderVisual()}
 function clearVisual(){visualBets=[];renderVisual();['fixedNumber','fixedAmount','corridoAmount','parleNumber','parleAmount','pick3Number','pick3Amount'].forEach(id=>document.getElementById(id).value='')}
@@ -622,39 +607,6 @@ async function shareWinnerImage(id){
 
 function readLists(){try{return JSON.parse(localStorage.getItem(STORE_KEY)||'[]')}catch(e){return[]}}
 function writeLists(data){localStorage.setItem(STORE_KEY,JSON.stringify(data))}
-function saveCurrent(){
- const bets=getBets();
- const st=document.getElementById('saveStatus');
- if(st){st.className='status info';st.textContent='';}
- if(isCurrentDrawClosed()){if(st){st.className='status error';st.textContent='APUESTAS CERRADAS. HORARIO FINALIZADO';}updateClosingNotice();return;}
- if(!bets.length){if(st){st.className='status warn';st.textContent='No hay jugadas. Añade o verifica las jugadas antes de guardar.';}return;}
- const total=bets.reduce((sum,b)=>sum+Number(b.amount||0),0);
- const list={id:Date.now(),date:new Date().toLocaleString('es-ES'),lottery:document.getElementById('lottery').value,draw:document.getElementById('draw').value,notes:(document.getElementById('notes')?.value||'').trim(),bets:bets.map(b=>({...b})),total};
- try{
-  const all=readLists();all.unshift(list);writeLists(all);
-  const saved=readLists();
-  if(!saved.some(item=>String(item.id)===String(list.id)))throw new Error('El teléfono no confirmó la lista en su almacenamiento.');
-  renderLists();
-  if(st){
-   st.className='status ok';
-   st.innerHTML='Lista guardada en este teléfono. Descarga también una copia para conservarla:<br><button type="button" class="btn secondary" style="margin-top:10px" onclick="downloadSavedList('+Number(list.id)+')">Descargar lista</button><br><small>La lista queda guardada en Listas (Offline).</small>';
-  }
- }catch(error){
-  if(st){st.className='status error';st.textContent='No se pudo guardar la lista: '+(error&&error.message?error.message:'error inesperado');}
-  else alert('No se pudo guardar la lista: '+(error&&error.message?error.message:'error inesperado'));
- }
-}
-function downloadSavedList(id){
- const list=readLists().find(item=>String(item.id)===String(id));
- if(!list){alert('No se encontró la lista guardada.');return;}
- const content=['BANCA DORADA',list.lottery+' · '+list.draw,list.date,'',...list.bets.map(b=>b.number+' · '+b.modality+(b.name?' · '+b.name:'')+' · '+money(b.amount)+' CUP'),'','TOTAL: '+money(list.total)+' CUP',list.notes?'Notas: '+list.notes:''].join('\n');
- const blob=new Blob([content],{type:'text/plain;charset=utf-8'});
- const url=URL.createObjectURL(blob);
- const a=document.createElement('a');
- a.href=url;a.download='BANCA_DORADA_'+String(list.lottery).replace(/\s+/g,'_')+'_'+id+'.txt';
- document.body.appendChild(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),60000);
-}
 function renderLists(){
  const box=document.getElementById('savedLists');
  if(!box)return;
