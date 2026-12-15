@@ -441,7 +441,7 @@ function renderVisual(){
 let activeNumericInput=null;
 function keyInput(key){if(!activeNumericInput)return;if(key==='done'){activeNumericInput.blur();return}if(key==='clear'){activeNumericInput.value=activeNumericInput.value.slice(0,-1)}else{const max=activeNumericInput.maxLength>0?activeNumericInput.maxLength:12;if(activeNumericInput.value.length<max)activeNumericInput.value+=key}activeNumericInput.dispatchEvent(new Event('input',{bubbles:true}))}
 document.querySelectorAll('#bet input[inputmode="numeric"],#bet input[inputmode="decimal"]').forEach(el=>el.addEventListener('focus',()=>activeNumericInput=el));
-function clearCurrentBets(){if(!visualBets.length){alert('No hay apuestas para borrar.');return}if(confirm('¿Borrar todas las jugadas de esta lista?')){clearVisual();document.getElementById('saveStatus').classList.add('hidden');document.getElementById('sendStatus').classList.add('hidden')}}
+function clearCurrentBets(){if(!visualBets.length){alert('No hay apuestas para borrar.');return}if(confirm('¿Borrar todas las jugadas de esta lista?')){clearVisual();document.getElementById('saveStatus')?.classList.add('hidden');document.getElementById('sendStatus')?.classList.add('hidden')}}
 function excelEscape(value){return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;')}
 function excelCell(value,type){return '<Cell><Data ss:Type="'+(type||'String')+'">'+excelEscape(value)+'</Data></Cell>'}
 function csvEscape(value){
@@ -625,27 +625,22 @@ function writeLists(data){localStorage.setItem(STORE_KEY,JSON.stringify(data))}
 function saveCurrent(){
  const bets=getBets();
  const st=document.getElementById('saveStatus');
- st.classList.remove('hidden','ok','warn','error');
- if(!bets.length){st.classList.add('warn');st.textContent='No hay jugadas. Añade o verifica las jugadas antes de guardar.';return}
+ if(st){st.className='status info';st.textContent='';}
+ if(isCurrentDrawClosed()){if(st){st.className='status error';st.textContent='APUESTAS CERRADAS. HORARIO FINALIZADO';}updateClosingNotice();return;}
+ if(!bets.length){if(st){st.className='status warn';st.textContent='No hay jugadas. Añade o verifica las jugadas antes de guardar.';}return;}
  const total=bets.reduce((sum,b)=>sum+Number(b.amount||0),0);
  const list={id:Date.now(),date:new Date().toLocaleString('es-ES'),lottery:document.getElementById('lottery').value,draw:document.getElementById('draw').value,notes:(document.getElementById('notes')?.value||'').trim(),bets:bets.map(b=>({...b})),total};
  try{
-  const all=readLists();
-  all.unshift(list);
-  writeLists(all);
+  const all=readLists();all.unshift(list);writeLists(all);
   const saved=readLists();
-  const confirmed=saved.find(item=>String(item.id)===String(list.id));
-  if(!confirmed)throw new Error('El teléfono no confirmó la lista en su almacenamiento.');
+  if(!saved.some(item=>String(item.id)===String(list.id)))throw new Error('El teléfono no confirmó la lista en su almacenamiento.');
   renderLists();
   const box=document.getElementById('savedLists');
-  if(!box||!box.innerHTML.includes('Abrir'))throw new Error('La lista se guardó, pero no se pudo mostrar en Listas (Offline).');
-  const homeCount=document.getElementById('homeLists');
-  if(homeCount)homeCount.textContent=saved.length;
-  st.classList.add('ok');
-  st.textContent='Lista guardada y comprobada en este teléfono. Entra en Listas (Offline) para verla. Todavía no se ha enviado al banquero.';
+  if(!box||!box.querySelector('.list-row'))throw new Error('La lista se guardó, pero no se pudo mostrar en Listas (Offline).');
+  if(st){st.className='status ok';st.textContent='Lista guardada y comprobada en este teléfono. Entra en Listas (Offline) para verla. Todavía no se ha enviado al banquero.';}
  }catch(error){
-  st.classList.add('error');
-  st.textContent='No se pudo confirmar y mostrar la lista: '+(error&&error.message?error.message:'error inesperado')+'. No daremos el guardado por confirmado.';
+  if(st){st.className='status error';st.textContent='No se pudo confirmar y mostrar la lista: '+(error&&error.message?error.message:'error inesperado')+'. No daremos el guardado por confirmado.';}
+  else alert('No se pudo guardar la lista: '+(error&&error.message?error.message:'error inesperado'));
  }
 }
 function renderLists(){const all=readLists();const homeCount=document.getElementById('homeLists');if(homeCount)homeCount.textContent=all.length;const box=document.getElementById('savedLists');if(!all.length){box.className='empty';box.textContent='No hay listas guardadas todavía.';return}box.className='';box.innerHTML=all.map(l=>'<div class="list-row"><div><b>'+esc(l.lottery)+' · '+esc(l.draw)+'</b><br><small class="muted">'+esc(l.date)+' · '+l.bets.length+' jugadas · '+money(l.total)+' CUP</small></div><div class="list-actions"><button class="btn secondary" onclick="openDetail('+l.id+')">Abrir</button><button class="btn danger" onclick="deleteList('+l.id+')">Borrar</button></div></div>').join('')}
