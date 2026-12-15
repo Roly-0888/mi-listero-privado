@@ -261,7 +261,6 @@ body[data-theme="light"] .bd-fixed-row,body[data-theme="light"] .bd-fixed-option
   <button onclick="showPage('discount',this)">％ Descuento limpio</button>
   <button onclick="showPage('history',this)">◷ Historial</button>
   <button onclick="showPage('support',this)">✉ Ayuda y soporte</button>
-  <button type="button" onclick="copyBancaLink()">🔗 Copiar enlace de BANCA DORADA</button>
   <button onclick="showPage('closing',this)">◷ HORARIO DE CIERRE</button>
    <button onclick="showPage('settings',this)">⚙ Configuración</button>
  </nav>
@@ -405,24 +404,6 @@ function isCurrentDrawClosed(){const lottery=document.getElementById('lottery')?
 function updateClosingNotice(){const notice=document.getElementById('closingNotice');if(!notice)return;const closed=isCurrentDrawClosed();notice.classList.toggle('hidden',!closed);if(closed)notice.textContent='APUESTAS CERRADAS. HORARIO FINALIZADO';}
 document.getElementById('closingLottery')?.addEventListener('change',loadClosingSchedule);
 document.getElementById('closingDraw')?.addEventListener('change',loadClosingSchedule);
-async function copyBancaLink(){
- const link='https://roly-0888.github.io/mi-listero-privado/';
- try{
-  if(navigator.clipboard&&window.isSecureContext){
-   await navigator.clipboard.writeText(link);
-  }else{
-   const field=document.createElement('textarea');
-   field.value=link;field.setAttribute('readonly','');
-   field.style.position='fixed';field.style.opacity='0';
-   document.body.appendChild(field);field.select();
-   const copied=document.execCommand('copy');field.remove();
-   if(!copied)throw new Error('El navegador no permitió copiar automáticamente');
-  }
-  alert('Enlace de BANCA DORADA copiado. Ya puedes pegarlo en WhatsApp.');
- }catch(error){
-  prompt('Copia este enlace de BANCA DORADA:',link);
- }
-}
 function toggleMenu(){document.getElementById('sidebar').classList.toggle('open')}
 function showPage(id,button){const target=document.getElementById(id);if(!target)return;document.body.classList.toggle('bet-screen',id==='bet');document.querySelectorAll('.page').forEach(p=>{p.classList.remove('active');p.style.display='none'});target.classList.add('active');target.style.display='block';document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');const sidebar=document.getElementById('sidebar');if(sidebar)sidebar.classList.remove('open');if(id==='lists')renderLists();if(id==='prices')loadPrices();if(id==='discount')loadDiscount();if(id==='results'){document.getElementById('resultLottery').value=document.getElementById('lottery').value;document.getElementById('resultDraw').value=document.getElementById('draw').value;}if(id==='winners')renderWinners();if(id==='closing')loadClosingSchedule();if(id==='bet')updateClosingNotice();}
 
