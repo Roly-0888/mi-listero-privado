@@ -484,7 +484,7 @@ async function sendCurrentBets(){
  ws['!cols']=[{wch:20},{wch:20},{wch:20},{wch:16},{wch:18},{wch:20},{wch:20},{wch:18}];
  XLSX.utils.book_append_sheet(wb,ws,'Apuestas');
  const data=XLSX.write(wb,{bookType:'xlsx',type:'array'});
- const fileName='BANCA_DORADA_'+lottery.replace(/\\s+/g,'_')+'_'+draw+'_'+stamp+'.xlsx';
+ const fileName='BANCA_DORADA_'+lottery.replace(/\s+/g,'_')+'_'+draw+'_'+stamp+'.xlsx';
  const blob=new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
  const url=URL.createObjectURL(blob);
  const link=document.createElement('a');
