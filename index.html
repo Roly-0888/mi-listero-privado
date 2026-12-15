@@ -281,6 +281,7 @@ body[data-theme="light"] .bd-fixed-row,body[data-theme="light"] .bd-fixed-option
   <div id="visualItems" class="hidden"></div><div id="visualTotal" class="hidden">Total: 0 CUP</div>
   <div class="bd-lower hidden"><button class="btn secondary" onclick="showPage('lists')">Listas guardadas</button></div>
   <div id="saveStatus" class="status info hidden"></div><div id="sendStatus" class="status info hidden"></div>
+  <div id="shareTestArea" class="hidden" style="margin-top:8px"><button type="button" class="btn secondary" onclick="testSimpleFileShare()">Prueba técnica: compartir archivo</button><div id="shareTestStatus" class="status info">Prueba temporal para comprobar si Chrome permite compartir un archivo sencillo.</div></div>
  </div>
 
 
@@ -664,5 +665,18 @@ function copyDetail(){if(!currentDetail)return;const l=currentDetail;const t=l.l
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 document.getElementById('connection').textContent=navigator.onLine?'Conectado':'Sin conexión';updateClosingNotice();setInterval(updateClosingNotice,30000);window.addEventListener('online',()=>document.getElementById('connection').textContent='Conectado');window.addEventListener('offline',()=>document.getElementById('connection').textContent='Sin conexión');document.body.dataset.theme=localStorage.getItem('banca_dorada_theme')||'dark';renderVisual();renderLists();renderWinners();loadPrices();loadDiscount();initLocalAuth();
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+
+function testSimpleFileShare(){
+ const st=document.getElementById('shareTestStatus');
+ st.className='status info';
+ st.textContent='Probando el permiso de compartir…';
+ try{
+  if(!navigator.share){st.className='status error';st.textContent='RESULTADO: este navegador no ofrece la función de compartir archivos.';return}
+  const testFile=new File(['Prueba de BANCA DORADA. Este archivo solo comprueba el envío y no contiene apuestas.'],'PRUEBA_BANCA_DORADA.txt',{type:'text/plain'});
+  if(navigator.canShare&&!navigator.canShare({files:[testFile]})){st.className='status error';st.textContent='RESULTADO: Chrome no acepta compartir ni siquiera un archivo de texto sencillo.';return}
+  const result=navigator.share({files:[testFile],title:'Prueba BANCA DORADA',text:'Prueba técnica. No es una apuesta.'});
+  result.then(()=>{st.className='status ok';st.textContent='RESULTADO: Chrome abrió y completó la ventana de compartir. El permiso básico funciona.';}).catch(error=>{st.className='status error';st.textContent='RESULTADO: Chrome rechazó la prueba: '+(error&&error.name?error.name+' — ':'')+(error&&error.message?error.message:'sin detalle')+'.';});
+ }catch(error){st.className='status error';st.textContent='RESULTADO: no se pudo iniciar la prueba: '+(error&&error.name?error.name+' — ':'')+(error&&error.message?error.message:'sin detalle')+'.';}
+}
 </script>
 </body></html>
