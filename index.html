@@ -622,7 +622,32 @@ async function shareWinnerImage(id){
 
 function readLists(){try{return JSON.parse(localStorage.getItem(STORE_KEY)||'[]')}catch(e){return[]}}
 function writeLists(data){localStorage.setItem(STORE_KEY,JSON.stringify(data))}
-function saveCurrent(){const bets=getBets();const st=document.getElementById('saveStatus');st.classList.remove('hidden','ok','warn','error');if(!bets.length){st.classList.add('warn');st.textContent='No hay jugadas. Añade o verifica las jugadas antes de guardar.';return}const total=bets.reduce((s,b)=>s+b.amount,0);const list={id:Date.now(),date:new Date().toLocaleString('es-ES'),lottery:document.getElementById('lottery').value,draw:document.getElementById('draw').value,notes:(document.getElementById('notes')?.value||'').trim(),bets:bets.map(b=>({...b})),total};const all=readLists();all.unshift(list);try{writeLists(all)}catch(e){st.classList.add('error');st.textContent='No se pudo guardar en este teléfono. Comprueba el espacio disponible.';return}st.classList.add('ok');st.textContent='Lista guardada en este teléfono. Todavía no se ha enviado al banquero ni constituye una apuesta recibida por la banca.';const homeCount=document.getElementById('homeLists');if(homeCount)homeCount.textContent=all.length;renderLists()}
+function saveCurrent(){
+ const bets=getBets();
+ const st=document.getElementById('saveStatus');
+ st.classList.remove('hidden','ok','warn','error');
+ if(!bets.length){st.classList.add('warn');st.textContent='No hay jugadas. Añade o verifica las jugadas antes de guardar.';return}
+ const total=bets.reduce((sum,b)=>sum+Number(b.amount||0),0);
+ const list={id:Date.now(),date:new Date().toLocaleString('es-ES'),lottery:document.getElementById('lottery').value,draw:document.getElementById('draw').value,notes:(document.getElementById('notes')?.value||'').trim(),bets:bets.map(b=>({...b})),total};
+ try{
+  const all=readLists();
+  all.unshift(list);
+  writeLists(all);
+  const saved=readLists();
+  const confirmed=saved.find(item=>String(item.id)===String(list.id));
+  if(!confirmed)throw new Error('El teléfono no confirmó la lista en su almacenamiento.');
+  renderLists();
+  const box=document.getElementById('savedLists');
+  if(!box||!box.innerHTML.includes('Abrir'))throw new Error('La lista se guardó, pero no se pudo mostrar en Listas (Offline).');
+  const homeCount=document.getElementById('homeLists');
+  if(homeCount)homeCount.textContent=saved.length;
+  st.classList.add('ok');
+  st.textContent='Lista guardada y comprobada en este teléfono. Entra en Listas (Offline) para verla. Todavía no se ha enviado al banquero.';
+ }catch(error){
+  st.classList.add('error');
+  st.textContent='No se pudo confirmar y mostrar la lista: '+(error&&error.message?error.message:'error inesperado')+'. No daremos el guardado por confirmado.';
+ }
+}
 function renderLists(){const all=readLists();const homeCount=document.getElementById('homeLists');if(homeCount)homeCount.textContent=all.length;const box=document.getElementById('savedLists');if(!all.length){box.className='empty';box.textContent='No hay listas guardadas todavía.';return}box.className='';box.innerHTML=all.map(l=>'<div class="list-row"><div><b>'+esc(l.lottery)+' · '+esc(l.draw)+'</b><br><small class="muted">'+esc(l.date)+' · '+l.bets.length+' jugadas · '+money(l.total)+' CUP</small></div><div class="list-actions"><button class="btn secondary" onclick="openDetail('+l.id+')">Abrir</button><button class="btn danger" onclick="deleteList('+l.id+')">Borrar</button></div></div>').join('')}
 function openDetail(id){const l=readLists().find(x=>x.id===id);if(!l)return;currentDetail=l;document.getElementById('listDetail').classList.remove('hidden');document.getElementById('detailContent').innerHTML='<p>'+esc(l.lottery)+' · '+esc(l.draw)+'<br>'+esc(l.date)+'</p>'+l.bets.map(b=>'<div class="bet-row"><span>'+esc(b.number)+' · '+esc(b.modality)+(b.name?'<br><small class="bd-play-name">'+esc(b.name)+'</small>':'')+'</span><b>'+money(b.amount)+' CUP</b></div>').join('')+'<p class="total">Total: '+money(l.total)+' CUP</p>'+(l.notes?'<p>Notas: '+esc(l.notes)+'</p>':'');}
 function deleteList(id){if(!confirm('¿Borrar esta lista guardada de este teléfono?'))return;writeLists(readLists().filter(x=>x.id!==id));renderLists();document.getElementById('listDetail').classList.add('hidden')}
