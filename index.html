@@ -479,9 +479,14 @@ async function sendCurrentBets(){
   st.className='status info';
   st.textContent='Elige WhatsApp en las opciones de compartir…';
   const sharing=navigator.share({files:[file],title:'Lista BANCA DORADA',text:'Lista de apuestas · '+document.getElementById('lottery').value+' · '+document.getElementById('draw').value});
-  await sharing;
-  st.className='status ok';
-  st.textContent='Compartir se completó. Si elegiste WhatsApp, selecciona el chat y pulsa Enviar.';
+  sharing.then(()=>{
+   st.className='status ok';
+   st.textContent='Compartir se completó. Si elegiste WhatsApp, selecciona el chat y pulsa Enviar.';
+  }).catch(error=>{
+   st.className='status warn';
+   if(error&&error.name==='AbortError'){st.textContent='Compartir se canceló. La lista permanece en el historial interno y no se descargó al teléfono.';return}
+   st.textContent='No se pudo abrir compartir: '+(error&&error.message?error.message:'error inesperado')+'. No se descargó nada.';
+  });
  }catch(error){
   st.className='status warn';
   if(error&&error.name==='AbortError'){st.textContent='Compartir se canceló. La lista permanece en el historial interno y no se descargó al teléfono.';return}
