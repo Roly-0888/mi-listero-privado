@@ -455,27 +455,27 @@ async function sendCurrentBets(){
   const gross=bets.reduce((sum,b)=>sum+Number(b.amount||0),0);
   const rate=Number(localStorage.getItem(DISCOUNT_KEY)||10);
   const clean=gross*(1-rate/100);
-  const rows=[];
-  rows.push('<Row>'+['Número','Modalidad','Nombre','Cantidad / detalle','Importe (CUP)'].map(x=>excelCell(x)).join('')+'</Row>');
+  const csvCell=value=>'"'+String(value??'').replace(/"/g,'""')+'"';
+  const lines=[];
+  lines.push(['Número','Modalidad','Nombre','Cantidad / detalle','Importe (CUP)'].map(csvCell).join(';'));
   bets.forEach(b=>{
    const detail=b.group==='fixed'?'Fijo: '+money(b.fixedAmount||0)+' / Corrido: '+money(b.corridoAmount||0):b.group==='parle'?'Importe por parle: '+money(b.unitAmount)+' · '+(b.pairCount||0)+' parles':'Importe por jugada: '+money(b.unitAmount||0);
-   rows.push('<Row>'+[b.number,b.modality,b.name||'',detail,Number(b.amount||0)].map((x,i)=>excelCell(x,i===4?'Number':'String')).join('')+'</Row>');
+   lines.push([b.number,b.modality,b.name||'',detail,Number(b.amount||0)].map(csvCell).join(';'));
   });
-  rows.push('<Row>'+excelCell('')+'</Row>');
-  rows.push('<Row>'+excelCell('Lotería')+excelCell(document.getElementById('lottery').value)+'</Row>');
-  rows.push('<Row>'+excelCell('Horario')+excelCell(document.getElementById('draw').value)+'</Row>');
-  rows.push('<Row>'+excelCell('Fecha')+excelCell(new Date().toLocaleString('es-ES'))+'</Row>');
-  rows.push('<Row>'+excelCell('Recogido bruto')+excelCell(gross,'Number')+'</Row>');
-  rows.push('<Row>'+excelCell('Descuento')+excelCell(rate+' %')+'</Row>');
-  rows.push('<Row>'+excelCell('Importe descontado')+excelCell(gross*rate/100,'Number')+'</Row>');
-  rows.push('<Row>'+excelCell('LIMPIO')+excelCell(clean,'Number')+'</Row>');
-  const xml='<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Lista de apuestas"><Table>'+rows.join('')+'</Table></Worksheet></Workbook>';
-  const blob=new Blob([xml],{type:'application/vnd.ms-excel;charset=utf-8'});
+  lines.push('');
+  lines.push(['Lotería',document.getElementById('lottery').value].map(csvCell).join(';'));
+  lines.push(['Horario',document.getElementById('draw').value].map(csvCell).join(';'));
+  lines.push(['Fecha',new Date().toLocaleString('es-ES')].map(csvCell).join(';'));
+  lines.push(['Recogido bruto',gross].map(csvCell).join(';'));
+  lines.push(['Descuento',rate+' %'].map(csvCell).join(';'));
+  lines.push(['Importe descontado',gross*rate/100].map(csvCell).join(';'));
+  lines.push(['LIMPIO',clean].map(csvCell).join(';'));
+  const csv='\\uFEFF'+lines.join('\\r\\n');
   const stamp=new Date().toISOString().slice(0,10);
-  const file=new File([blob],'BANCA_DORADA_'+stamp+'.xls',{type:'application/vnd.ms-excel'});
+  const file=new File([csv],'BANCA_DORADA_'+stamp+'.csv',{type:'text/csv;charset=utf-8'});
   saveCurrent();
   if(!navigator.share){st.className='status warn';st.textContent='Este navegador no permite compartir archivos. No se descargó nada. Abre esta página en Google Chrome.';return}
-  if(navigator.canShare&&!navigator.canShare({files:[file]})){st.className='status warn';st.textContent='Este navegador no admite compartir archivos Excel. No se descargó nada. Prueba desde Google Chrome actualizado.';return}
+  if(navigator.canShare&&!navigator.canShare({files:[file]})){st.className='status warn';st.textContent='Chrome no permite compartir este archivo desde esta ventana. Abre BANCA DORADA directamente en Google Chrome y vuelve a tocar ENVIAR.';return}
   st.className='status info';
   st.textContent='Elige WhatsApp en las opciones de compartir…';
   const sharing=navigator.share({files:[file],title:'Lista BANCA DORADA',text:'Lista de apuestas · '+document.getElementById('lottery').value+' · '+document.getElementById('draw').value});
