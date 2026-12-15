@@ -635,15 +635,35 @@ function saveCurrent(){
   const saved=readLists();
   if(!saved.some(item=>String(item.id)===String(list.id)))throw new Error('El teléfono no confirmó la lista en su almacenamiento.');
   renderLists();
-  const box=document.getElementById('savedLists');
-  if(!box||!box.querySelector('.list-row'))throw new Error('La lista se guardó, pero no se pudo mostrar en Listas (Offline).');
-  if(st){st.className='status ok';st.textContent='Lista guardada y comprobada en este teléfono. Entra en Listas (Offline) para verla. Todavía no se ha enviado al banquero.';}
+  if(st){
+   st.className='status ok';
+   st.innerHTML='Lista guardada en este teléfono. Descarga también una copia para conservarla:<br><button type="button" class="btn secondary" style="margin-top:10px" onclick="downloadSavedList('+Number(list.id)+')">Descargar lista</button><br><small>La lista queda guardada en Listas (Offline).</small>';
+  }
  }catch(error){
-  if(st){st.className='status error';st.textContent='No se pudo confirmar y mostrar la lista: '+(error&&error.message?error.message:'error inesperado')+'. No daremos el guardado por confirmado.';}
+  if(st){st.className='status error';st.textContent='No se pudo guardar la lista: '+(error&&error.message?error.message:'error inesperado');}
   else alert('No se pudo guardar la lista: '+(error&&error.message?error.message:'error inesperado'));
  }
 }
-function renderLists(){const all=readLists();const homeCount=document.getElementById('homeLists');if(homeCount)homeCount.textContent=all.length;const box=document.getElementById('savedLists');if(!all.length){box.className='empty';box.textContent='No hay listas guardadas todavía.';return}box.className='';box.innerHTML=all.map(l=>'<div class="list-row"><div><b>'+esc(l.lottery)+' · '+esc(l.draw)+'</b><br><small class="muted">'+esc(l.date)+' · '+l.bets.length+' jugadas · '+money(l.total)+' CUP</small></div><div class="list-actions"><button class="btn secondary" onclick="openDetail('+l.id+')">Abrir</button><button class="btn danger" onclick="deleteList('+l.id+')">Borrar</button></div></div>').join('')}
+function downloadSavedList(id){
+ const list=readLists().find(item=>String(item.id)===String(id));
+ if(!list){alert('No se encontró la lista guardada.');return;}
+ const content=['BANCA DORADA',list.lottery+' · '+list.draw,list.date,'',...list.bets.map(b=>b.number+' · '+b.modality+(b.name?' · '+b.name:'')+' · '+money(b.amount)+' CUP'),'','TOTAL: '+money(list.total)+' CUP',list.notes?'Notas: '+list.notes:''].join('\n');
+ const blob=new Blob([content],{type:'text/plain;charset=utf-8'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;a.download='BANCA_DORADA_'+String(list.lottery).replace(/\s+/g,'_')+'_'+id+'.txt';
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function renderLists(){
+ const box=document.getElementById('savedLists');
+ if(!box)return;
+ const all=readLists();
+ const homeCount=document.getElementById('homeLists');if(homeCount)homeCount.textContent=all.length;
+ if(!all.length){box.className='empty';box.textContent='No hay listas guardadas todavía.';return;}
+ box.className='';
+ box.innerHTML=all.map(l=>'<div class="list-row"><div><b>'+esc(l.lottery)+' · '+esc(l.draw)+'</b><br><small class="muted">'+esc(l.date)+' · '+(Array.isArray(l.bets)?l.bets.length:0)+' jugadas · '+money(l.total)+' CUP</small></div><div class="list-actions"><button class="btn secondary" onclick="openDetail('+Number(l.id)+')">Abrir</button><button class="btn danger" onclick="deleteList('+Number(l.id)+')">Borrar</button></div></div>').join('');
+}
 function openDetail(id){const l=readLists().find(x=>x.id===id);if(!l)return;currentDetail=l;document.getElementById('listDetail').classList.remove('hidden');document.getElementById('detailContent').innerHTML='<p>'+esc(l.lottery)+' · '+esc(l.draw)+'<br>'+esc(l.date)+'</p>'+l.bets.map(b=>'<div class="bet-row"><span>'+esc(b.number)+' · '+esc(b.modality)+(b.name?'<br><small class="bd-play-name">'+esc(b.name)+'</small>':'')+'</span><b>'+money(b.amount)+' CUP</b></div>').join('')+'<p class="total">Total: '+money(l.total)+' CUP</p>'+(l.notes?'<p>Notas: '+esc(l.notes)+'</p>':'');}
 function deleteList(id){if(!confirm('¿Borrar esta lista guardada de este teléfono?'))return;writeLists(readLists().filter(x=>x.id!==id));renderLists();document.getElementById('listDetail').classList.add('hidden')}
 function hideDetail(){document.getElementById('listDetail').classList.add('hidden')}
