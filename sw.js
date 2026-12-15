@@ -1,4 +1,4 @@
-const CACHE_NAME = "banca-dorada-v27";
+const CACHE_NAME = "banca-dorada-v28";
 
 const FILES_TO_CACHE = [
   "./",
