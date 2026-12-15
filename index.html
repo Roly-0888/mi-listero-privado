@@ -477,13 +477,11 @@ async function sendCurrentBets(){
    await navigator.share({files:[file],title:'Lista BANCA DORADA',text:'Lista de apuestas · '+document.getElementById('lottery').value+' · '+document.getElementById('draw').value});
    st.classList.add('ok');st.textContent='Se abrió la opción de compartir. Selecciona WhatsApp y el destinatario para enviar el Excel.';
   }else{
-   const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-   st.classList.add('warn');st.textContent='El Excel se descargó en tu teléfono. Abre WhatsApp, entra al chat y adjúntalo desde Documentos.';
+   st.classList.add('warn');st.textContent='Este navegador no permite compartir el archivo directamente. No se descargó nada. Abre BANCA DORADA en Chrome actualizado e inténtalo de nuevo.';
   }
  }catch(error){
-  if(error&&error.name==='AbortError'){st.classList.add('warn');st.textContent='Compartir se canceló. La lista quedó guardada y puedes volver a pulsar Enviar.';return}
-  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-  st.classList.add('warn');st.textContent='El Excel se descargó. Si no se abrió WhatsApp, adjúntalo desde Documentos.';
+  if(error&&error.name==='AbortError'){st.classList.add('warn');st.textContent='Compartir se canceló. La lista permanece en el historial interno y no se descargó al teléfono.';return}
+  st.classList.add('warn');st.textContent='No se pudo compartir el archivo. No se descargó nada. Inténtalo nuevamente desde Chrome.';
  }
 }
 function addVisual(){addTraditional('fixed')}
