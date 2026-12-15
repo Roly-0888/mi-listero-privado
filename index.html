@@ -281,7 +281,7 @@ body[data-theme="light"] .bd-fixed-row,body[data-theme="light"] .bd-fixed-option
   <div id="visualItems" class="hidden"></div><div id="visualTotal" class="hidden">Total: 0 CUP</div>
   <div class="bd-lower hidden"><button class="btn secondary" onclick="showPage('lists')">Listas guardadas</button></div>
   <div id="saveStatus" class="status info hidden"></div><div id="sendStatus" class="status info hidden"></div>
-  <div id="shareTestArea" style="margin-top:8px"><button type="button" class="btn secondary" onclick="testSimpleFileShare()">Prueba técnica: compartir archivo</button><div id="shareTestStatus" class="status info">Prueba temporal para comprobar si Chrome permite compartir un archivo sencillo.</div></div>
+  <div id="shareTestArea" style="margin-top:8px"><button type="button" class="btn secondary" onclick="testSimpleFileShare()">Prueba técnica: archivo Excel</button><div id="shareTestStatus" class="status info">Prueba temporal para comprobar si Chrome permite compartir un archivo sencillo.</div></div>
  </div>
 
 
@@ -669,14 +669,15 @@ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.ser
 function testSimpleFileShare(){
  const st=document.getElementById('shareTestStatus');
  st.className='status info';
- st.textContent='Probando el permiso de compartir…';
+ st.textContent='Probando el mismo tipo de archivo Excel que usa ENVIAR…';
  try{
   if(!navigator.share){st.className='status error';st.textContent='RESULTADO: este navegador no ofrece la función de compartir archivos.';return}
-  const testFile=new File(['Prueba de BANCA DORADA. Este archivo solo comprueba el envío y no contiene apuestas.'],'PRUEBA_BANCA_DORADA.txt',{type:'text/plain'});
-  if(navigator.canShare&&!navigator.canShare({files:[testFile]})){st.className='status error';st.textContent='RESULTADO: Chrome no acepta compartir ni siquiera un archivo de texto sencillo.';return}
-  const result=navigator.share({files:[testFile],title:'Prueba BANCA DORADA',text:'Prueba técnica. No es una apuesta.'});
-  result.then(()=>{st.className='status ok';st.textContent='RESULTADO: Chrome abrió y completó la ventana de compartir. El permiso básico funciona.';}).catch(error=>{st.className='status error';st.textContent='RESULTADO: Chrome rechazó la prueba: '+(error&&error.name?error.name+' — ':'')+(error&&error.message?error.message:'sin detalle')+'.';});
- }catch(error){st.className='status error';st.textContent='RESULTADO: no se pudo iniciar la prueba: '+(error&&error.name?error.name+' — ':'')+(error&&error.message?error.message:'sin detalle')+'.';}
+  const xml='<?xml version="1.0" encoding="UTF-8"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Prueba"><Table><Row><Cell><Data ss:Type="String">Prueba BANCA DORADA</Data></Cell></Row></Table></Worksheet></Workbook>';
+  const testFile=new File([xml],'PRUEBA_BANCA_DORADA.xls',{type:'application/vnd.ms-excel'});
+  if(navigator.canShare&&!navigator.canShare({files:[testFile]})){st.className='status error';st.textContent='RESULTADO: Chrome permite compartir TXT, pero NO acepta este archivo .xls (application/vnd.ms-excel).';return}
+  const result=navigator.share({files:[testFile],title:'Prueba Excel BANCA DORADA',text:'Prueba técnica de archivo Excel. No contiene apuestas.'});
+  result.then(()=>{st.className='status ok';st.textContent='RESULTADO: Chrome abrió y completó la ventana para el archivo .xls. El tipo de archivo Excel sí se puede compartir.';}).catch(error=>{st.className='status error';st.textContent='RESULTADO: Chrome rechazó el archivo .xls: '+(error&&error.name?error.name+' — ':'')+(error&&error.message?error.message:'sin detalle')+'.';});
+ }catch(error){st.className='status error';st.textContent='RESULTADO: no se pudo iniciar la prueba .xls: '+(error&&error.name?error.name+' — ':'')+(error&&error.message?error.message:'sin detalle')+'.';}
 }
 </script>
 </body></html>
