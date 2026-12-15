@@ -444,11 +444,15 @@ document.querySelectorAll('#bet input[inputmode="numeric"],#bet input[inputmode=
 function clearCurrentBets(){if(!visualBets.length){alert('No hay apuestas para borrar.');return}if(confirm('¿Borrar todas las jugadas de esta lista?')){clearVisual();document.getElementById('saveStatus').classList.add('hidden');document.getElementById('sendStatus').classList.add('hidden')}}
 function excelEscape(value){return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;')}
 function excelCell(value,type){return '<Cell><Data ss:Type="'+(type||'String')+'">'+excelEscape(value)+'</Data></Cell>'}
+function csvEscape(value){
+ const s=String(value??'');
+ return '"'+s.replace(/"/g,'""')+'"';
+}
 function sendCurrentBets(){
  const st=document.getElementById('sendStatus');
  if(!st){alert('No se encontró el estado de envío. Recarga BANCA DORADA e inténtalo de nuevo.');return}
  st.className='status info';
- st.textContent='Preparando el archivo Excel para compartir…';
+ st.textContent='Preparando la lista compatible con Excel…';
  try{
   if(isCurrentDrawClosed()){st.className='status error';st.textContent='APUESTAS CERRADAS. HORARIO FINALIZADO';updateClosingNotice();return}
   const bets=getBets();
@@ -470,32 +474,29 @@ function sendCurrentBets(){
   rows.push(['Descuento',rate+' %']);
   rows.push(['Importe descontado',gross*rate/100]);
   rows.push(['LIMPIO',clean]);
-  const xml='<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="BANCA DORADA"><Table>'+rows.map(row=>'<Row>'+row.map(value=>excelCell(value,typeof value==='number'?'Number':'String')).join('')+'</Row>').join('')+'</Table></Worksheet></Workbook>';
+  const csv='\uFEFF'+rows.map(row=>row.map(csvEscape).join(';')).join('\r\n');
   const stamp=new Date().toISOString().slice(0,10);
-  const file=new File(['\\uFEFF',xml],'BANCA_DORADA_'+stamp+'.xls',{type:'application/vnd.ms-excel'});
-  if(!navigator.share){saveCurrent();st.className='status warn';st.textContent='Este navegador no permite compartir archivos. La lista quedó guardada en BANCA DORADA, pero no se envió.';return}
-  if(navigator.canShare&&!navigator.canShare({files:[file]})){saveCurrent();st.className='status warn';st.textContent='Chrome no acepta compartir el archivo Excel desde esta ventana. La lista quedó guardada en BANCA DORADA.';return}
+  const file=new File([csv],'BANCA_DORADA_'+stamp+'.csv',{type:'text/csv;charset=utf-8'});
+  if(!navigator.share){saveCurrent();st.className='status warn';st.textContent='Este navegador no permite compartir archivos. La lista quedó guardada en BANCA DORADA.';return}
+  if(navigator.canShare&&!navigator.canShare({files:[file]})){saveCurrent();st.className='status warn';st.textContent='Chrome no acepta compartir el archivo de hoja de cálculo. La lista quedó guardada en BANCA DORADA.';return}
   let sharing;
   try{
-   sharing=navigator.share({files:[file],title:'Lista BANCA DORADA',text:'Archivo Excel de apuestas · '+document.getElementById('lottery').value+' · '+document.getElementById('draw').value});
-  }catch(shareError){
-   saveCurrent();
-   throw shareError;
-  }
+   sharing=navigator.share({files:[file],title:'Lista BANCA DORADA',text:'Lista de apuestas compatible con Excel · '+document.getElementById('lottery').value+' · '+document.getElementById('draw').value});
+  }catch(shareError){saveCurrent();throw shareError}
   saveCurrent();
   st.className='status info';
-  st.textContent='Archivo Excel preparado. Elige WhatsApp para enviarlo como documento.';
+  st.textContent='Lista compatible con Excel preparada. Elige WhatsApp para enviarla como documento; después podrás abrir el .csv con Excel.';
   sharing.then(()=>{
    st.className='status ok';
    st.textContent='Se completó la opción de compartir. En WhatsApp, selecciona el chat y pulsa Enviar.';
   }).catch(error=>{
    st.className='status warn';
    if(error&&error.name==='AbortError'){st.textContent='Compartir se canceló. La lista permanece guardada en BANCA DORADA y no se envió.';return}
-   st.textContent='Chrome no permitió compartir el archivo Excel: '+(error&&error.message?error.message:'error inesperado')+'. La lista permanece guardada en BANCA DORADA.';
+   st.textContent='Chrome no permitió compartir la lista: '+(error&&error.message?error.message:'error inesperado')+'. La lista permanece guardada en BANCA DORADA.';
   });
  }catch(error){
   st.className='status warn';
-  st.textContent='No se pudo preparar o compartir el archivo Excel: '+(error&&error.message?error.message:'error inesperado')+'. La lista permanece en BANCA DORADA.';
+  st.textContent='No se pudo preparar o compartir la lista: '+(error&&error.message?error.message:'error inesperado')+'. La lista permanece en BANCA DORADA.';
  }
 }
 function addVisual(){addTraditional('fixed')}
