@@ -484,18 +484,14 @@ async function sendCurrentBets(){
  ws['!cols']=[{wch:20},{wch:20},{wch:20},{wch:16},{wch:18},{wch:20},{wch:20},{wch:18}];
  XLSX.utils.book_append_sheet(wb,ws,'Apuestas');
  const data=XLSX.write(wb,{bookType:'xlsx',type:'array'});
- const file=new File([data],'BANCA_DORADA_'+lottery.replace(/\s+/g,'_')+'_'+draw+'_'+stamp+'.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
- try{
-  if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
-   await navigator.share({files:[file],title:'Apuestas BANCA DORADA',text:lottery+' · '+draw+' · Total '+money(total)+' CUP'});
-  }else{
-   const url=URL.createObjectURL(file);const link=document.createElement('a');link.href=url;link.download=file.name;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-   alert('El archivo Excel se descargó. Abre WhatsApp, entra al chat y adjúntalo desde Documentos o Descargas.');
-  }
- }catch(error){
-  if(error&&error.name==='AbortError')return;
-  alert('No se pudo abrir el menú para compartir. '+(error&&error.message?error.message:'Inténtalo otra vez.'));
- }
+ const fileName='BANCA_DORADA_'+lottery.replace(/\\s+/g,'_')+'_'+draw+'_'+stamp+'.xlsx';
+ const blob=new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement('a');
+ link.href=url;link.download=fileName;link.style.display='none';
+ document.body.appendChild(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),120000);
+ alert('Archivo Excel descargado. Abre WhatsApp, entra al chat y adjúntalo desde Documentos o Descargas. El total es '+money(total)+' CUP.');
 }
 function addVisual(){addTraditional('fixed')}
 function removeVisual(i){visualBets.splice(i,1);renderVisual()}
